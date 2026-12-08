@@ -40,3 +40,12 @@ def test_names():
     t = mirna.harmonise(pd.DataFrame({"s": [3, 4]}, index=["hsa-miR-150", "miR-150-5p"]),
                         pd.Index(["miR-150-5p"]))
     assert t.loc["miR-150-5p", "s"] == 7
+
+
+def test_summary_with_bundled_reference():
+    ref = mirna.default_reference()
+    assert {"Neutrophil", "Erythrocyte", "Thrombocyte", "Plasma"} <= set(ref.columns)
+    counts = (ref["Erythrocyte"] * 0.9 + ref["Neutrophil"] * 0.1).round().astype(int).to_frame("lib")
+    out = mirna.summarise(counts)
+    assert out.at["lib", "erythrocyte_signal"] > 0.7
+    assert out.at["lib", "leukocyte_signal"] < 0.3

@@ -122,9 +122,14 @@ def _mirna(args) -> int:
 
     sep = "\t" if any(x in args.input.lower() for x in (".tsv", ".txt", ".tab")) else ","
     counts = pd.read_csv(args.input, sep=sep, index_col=0)
-    reference = pd.read_csv(args.reference, sep=None, engine="python", index_col=0)
-    fit, details = mirna.deconvolve_mirna(counts, reference)
-    print(json.dumps(details), file=sys.stderr)
+    reference = pd.read_csv(args.reference, sep=None, engine="python", index_col=0) if args.reference else None
+    if args.fractions:
+        print("warning: miRNA leukocyte fractions are not reliable (see albrecht.mirna); for method work only",
+              file=sys.stderr)
+        fit, details = mirna.deconvolve_mirna(counts, reference)
+        print(json.dumps(details), file=sys.stderr)
+    else:
+        fit = mirna.summarise(counts, reference)
     fit.to_csv(args.output or sys.stdout, float_format="%.4g")
     return 0
 
@@ -219,9 +224,13 @@ def parser() -> argparse.ArgumentParser:
     sr.add_argument("--min-cells", type=int, default=20)
     sr.set_defaults(func=_spatial_reference)
 
-    mi = sub.add_parser("mirna", help="experimental: leukocyte composition from whole-blood small RNA-seq")
+    mi = sub.add_parser("mirna", help="experimental: blood-component signal shares and a myeloid:lymphoid index from "
+                                     "whole-blood small RNA-seq")
     mi.add_argument("input", help="mature miRNA x libraries read counts (CSV/TSV)")
-    mi.add_argument("--reference", required=True, help="mature miRNA x cell types, reads per million")
+    mi.add_argument("--reference", help="mature miRNA x cell types, reads per million (default: miR-Blood "
+                                        "sorted blood components, shipped)")
+    mi.add_argument("--fractions", action="store_true",
+                    help="also fit leukocyte fractions (unreliable; for method development)")
     mi.add_argument("-o", "--output", help="CSV to write")
     mi.set_defaults(func=_mirna)
 
