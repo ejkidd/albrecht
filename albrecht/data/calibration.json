@@ -1,0 +1,387 @@
+{
+ "description": "Error of ALBRECHT estimates against measured composition in held-out cohorts: differential counts (SRP174638, GSE324265, GSE253782, ERP116722) and whole-blood mass cytometry (COMBAT, Zenodo 6120249, 127 libraries, mostly COVID-19 and sepsis; CyTOF 'Myeloid' taken as monocytes, B lineage as B cells plus plasmablasts). residual_sd is the root mean square error pooled over cohorts (weighted by libraries), so it includes the offset between cohorts; a new cohort's offset is not known in advance. Populations calibrated on COMBAT alone rest on one cohort of mostly acutely ill patients. Subsets are calibrated against marker gates within the COMBAT major cell types (albrecht-scripts/combat_cytof_gate.R): CD4_T, CD8_T, gdT, B_naive, B_memory and CD16_mono from v2; Treg, MAIT, CD8_naive, CD8_memory, NK_bright and NK_dim from v3; CD4_naive, CD4_memory, CD14_mono and Int_mono from v4. The cDC gate did not give plausible frequencies, so cDC stays uncalibrated (stability interval only).",
+ "units": "fraction of leukocytes",
+ "residual_sd": {
+  "Neutrophils": 0.0956,
+  "Lymphocytes": 0.0794,
+  "Monocytes": 0.0239,
+  "Eosinophils": 0.0101,
+  "Basophils": 0.0022,
+  "T_cells": 0.0514,
+  "NK_cells": 0.0144,
+  "B_cells": 0.0064,
+  "pDC": 0.0006,
+  "Plasma_cells": 0.0078,
+  "Neutrophil": 0.0973,
+  "B": 0.0464,
+  "NK": 0.0168,
+  "Mono": 0.0225,
+  "CD4_T": 0.037,
+  "CD8_T": 0.031,
+  "gdT": 0.0034,
+  "B_naive": 0.0044,
+  "B_memory": 0.0043,
+  "CD16_mono": 0.0075,
+  "Treg": 0.0021,
+  "MAIT": 0.0025,
+  "CD8_naive": 0.0052,
+  "CD8_memory": 0.0215,
+  "NK_bright": 0.0015,
+  "NK_dim": 0.0136,
+  "CD4_naive": 0.0279,
+  "CD4_memory": 0.0335,
+  "CD14_mono": 0.026,
+  "Int_mono": 0.0039
+ },
+ "cohorts": {
+  "Neutrophils": [
+   {
+    "cohort": "SRP174638",
+    "n": 430,
+    "rmse": 0.098,
+    "bias": -0.083,
+    "residual_sd": 0.052
+   },
+   {
+    "cohort": "GSE324265",
+    "n": 123,
+    "rmse": 0.105,
+    "bias": -0.028,
+    "residual_sd": 0.102
+   },
+   {
+    "cohort": "GSE253782",
+    "n": 73,
+    "rmse": 0.073,
+    "bias": 0.052,
+    "residual_sd": 0.052
+   },
+   {
+    "cohort": "ERP116722",
+    "n": 41,
+    "rmse": 0.138,
+    "bias": 0.082,
+    "residual_sd": 0.112
+   },
+   {
+    "cohort": "COMBAT",
+    "n": 127,
+    "rmse": 0.069,
+    "bias": -0.0198,
+    "residual_sd": 0.0664
+   }
+  ],
+  "Lymphocytes": [
+   {
+    "cohort": "SRP174638",
+    "n": 430,
+    "rmse": 0.082,
+    "bias": 0.065,
+    "residual_sd": 0.05
+   },
+   {
+    "cohort": "GSE253782",
+    "n": 73,
+    "rmse": 0.051,
+    "bias": -0.036,
+    "residual_sd": 0.036
+   },
+   {
+    "cohort": "ERP116722",
+    "n": 41,
+    "rmse": 0.139,
+    "bias": -0.095,
+    "residual_sd": 0.103
+   },
+   {
+    "cohort": "COMBAT",
+    "n": 127,
+    "rmse": 0.0529,
+    "bias": 0.008,
+    "residual_sd": 0.0525
+   }
+  ],
+  "Monocytes": [
+   {
+    "cohort": "GSE253782",
+    "n": 73,
+    "rmse": 0.015,
+    "bias": -0.009,
+    "residual_sd": 0.012
+   },
+   {
+    "cohort": "ERP116722",
+    "n": 41,
+    "rmse": 0.04,
+    "bias": -0.023,
+    "residual_sd": 0.033
+   },
+   {
+    "cohort": "COMBAT",
+    "n": 127,
+    "rmse": 0.0209,
+    "bias": -0.0019,
+    "residual_sd": 0.0209
+   }
+  ],
+  "Eosinophils": [
+   {
+    "cohort": "COMBAT",
+    "n": 127,
+    "rmse": 0.0101,
+    "bias": 0.005,
+    "residual_sd": 0.0088
+   }
+  ],
+  "Basophils": [
+   {
+    "cohort": "COMBAT",
+    "n": 127,
+    "rmse": 0.0022,
+    "bias": 0.0008,
+    "residual_sd": 0.0021
+   }
+  ],
+  "T_cells": [
+   {
+    "cohort": "COMBAT",
+    "n": 127,
+    "rmse": 0.0514,
+    "bias": 0.0086,
+    "residual_sd": 0.0508
+   }
+  ],
+  "NK_cells": [
+   {
+    "cohort": "COMBAT",
+    "n": 127,
+    "rmse": 0.0144,
+    "bias": 0.0119,
+    "residual_sd": 0.0081
+   }
+  ],
+  "B_cells": [
+   {
+    "cohort": "COMBAT",
+    "n": 127,
+    "rmse": 0.0064,
+    "bias": 0.0031,
+    "residual_sd": 0.0056
+   }
+  ],
+  "pDC": [
+   {
+    "cohort": "COMBAT",
+    "n": 127,
+    "rmse": 0.0006,
+    "bias": -0.0002,
+    "residual_sd": 0.0006
+   }
+  ],
+  "Plasma_cells": [
+   {
+    "cohort": "COMBAT",
+    "n": 127,
+    "rmse": 0.0078,
+    "bias": -0.0037,
+    "residual_sd": 0.0068
+   }
+  ],
+  "Neutrophil": [
+   {
+    "cohort": "COMBAT",
+    "n": 127,
+    "rmse": 0.0973,
+    "bias": -0.0472,
+    "residual_sd": 0.0854
+   }
+  ],
+  "B": [
+   {
+    "cohort": "COMBAT",
+    "n": 127,
+    "rmse": 0.0464,
+    "bias": 0.0385,
+    "residual_sd": 0.0261
+   }
+  ],
+  "NK": [
+   {
+    "cohort": "COMBAT",
+    "n": 127,
+    "rmse": 0.0168,
+    "bias": 0.0109,
+    "residual_sd": 0.0129
+   }
+  ],
+  "Mono": [
+   {
+    "cohort": "COMBAT",
+    "n": 127,
+    "rmse": 0.0225,
+    "bias": -0.0044,
+    "residual_sd": 0.0222
+   }
+  ],
+  "CD4_T": [
+   {
+    "cohort": "COMBAT",
+    "n": 127,
+    "rmse": 0.037,
+    "bias": 0.0167,
+    "residual_sd": 0.0331,
+    "r": 0.85
+   }
+  ],
+  "CD8_T": [
+   {
+    "cohort": "COMBAT",
+    "n": 127,
+    "rmse": 0.031,
+    "bias": -0.016,
+    "residual_sd": 0.0267,
+    "r": 0.86
+   }
+  ],
+  "gdT": [
+   {
+    "cohort": "COMBAT",
+    "n": 127,
+    "rmse": 0.0034,
+    "bias": 0.0003,
+    "residual_sd": 0.0034,
+    "r": 0.567
+   }
+  ],
+  "B_naive": [
+   {
+    "cohort": "COMBAT",
+    "n": 127,
+    "rmse": 0.0044,
+    "bias": 0.0016,
+    "residual_sd": 0.0041,
+    "r": 0.744
+   }
+  ],
+  "B_memory": [
+   {
+    "cohort": "COMBAT",
+    "n": 127,
+    "rmse": 0.0043,
+    "bias": -0.0012,
+    "residual_sd": 0.0042,
+    "r": 0.696
+   }
+  ],
+  "CD16_mono": [
+   {
+    "cohort": "COMBAT",
+    "n": 127,
+    "rmse": 0.0075,
+    "bias": 0.0061,
+    "residual_sd": 0.0043,
+    "r": 0.419
+   }
+  ],
+  "Treg": [
+   {
+    "cohort": "COMBAT",
+    "n": 127,
+    "rmse": 0.0021,
+    "bias": 0.0016,
+    "residual_sd": 0.0014,
+    "r": 0.804
+   }
+  ],
+  "MAIT": [
+   {
+    "cohort": "COMBAT",
+    "n": 127,
+    "rmse": 0.0025,
+    "bias": 0.0015,
+    "residual_sd": 0.002,
+    "r": 0.772
+   }
+  ],
+  "CD8_naive": [
+   {
+    "cohort": "COMBAT",
+    "n": 127,
+    "rmse": 0.0052,
+    "bias": -0.0028,
+    "residual_sd": 0.0044,
+    "r": 0.841
+   }
+  ],
+  "CD8_memory": [
+   {
+    "cohort": "COMBAT",
+    "n": 127,
+    "rmse": 0.0215,
+    "bias": -0.0105,
+    "residual_sd": 0.0188,
+    "r": 0.814
+   }
+  ],
+  "NK_bright": [
+   {
+    "cohort": "COMBAT",
+    "n": 127,
+    "rmse": 0.0015,
+    "bias": -0.0001,
+    "residual_sd": 0.0015,
+    "r": 0.522
+   }
+  ],
+  "NK_dim": [
+   {
+    "cohort": "COMBAT",
+    "n": 127,
+    "rmse": 0.0136,
+    "bias": 0.0106,
+    "residual_sd": 0.0085,
+    "r": 0.87
+   }
+  ],
+  "CD4_naive": [
+   {
+    "cohort": "COMBAT",
+    "n": 127,
+    "rmse": 0.0279,
+    "bias": 0.0218,
+    "residual_sd": 0.0175,
+    "r": 0.852
+   }
+  ],
+  "CD4_memory": [
+   {
+    "cohort": "COMBAT",
+    "n": 127,
+    "rmse": 0.0335,
+    "bias": -0.0059,
+    "residual_sd": 0.0331,
+    "r": 0.792
+   }
+  ],
+  "CD14_mono": [
+   {
+    "cohort": "COMBAT",
+    "n": 127,
+    "rmse": 0.026,
+    "bias": 0.023,
+    "residual_sd": 0.0121,
+    "r": 0.713
+   }
+  ],
+  "Int_mono": [
+   {
+    "cohort": "COMBAT",
+    "n": 127,
+    "rmse": 0.0039,
+    "bias": 0.0036,
+    "residual_sd": 0.0015,
+    "r": 0.345
+   }
+  ]
+ }
+}

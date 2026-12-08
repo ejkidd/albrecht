@@ -11,7 +11,7 @@ from conftest import EXAMPLE
 def test_cli_writes_all_tables(tmp_path):
     assert cli.main(["run", str(EXAMPLE), "-o", str(tmp_path)]) == 0
     names = sorted(p.name for p in tmp_path.glob("*.csv"))
-    assert names == ["genes_filled.csv", "leukocytes.csv", "lineages.csv", "subsets.csv"]
+    assert names == ["checks.csv", "genes_filled.csv", "leukocytes.csv", "lineages.csv", "states.csv", "subsets.csv"]
 
 
 def test_cli_reports_bad_input(tmp_path, capsys):

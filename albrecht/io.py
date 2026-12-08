@@ -27,7 +27,8 @@ def read_expression(path: str | Path) -> pd.DataFrame:
 def _check_symbols(index: pd.Index) -> None:
     hits = sum(bool(_ENSEMBL.match(g)) for g in index[:500])
     if hits > 0.5 * min(len(index), 500):
-        raise ValueError("genes look like Ensembl IDs; ALBRECHT needs HGNC gene symbols as the row names")
+        raise ValueError("genes look like Ensembl IDs; to_cpm needs HGNC gene symbols as the row names. "
+                         "albrecht.load() maps Ensembl IDs to symbols.")
 
 
 def detect_units(df: pd.DataFrame) -> str:
