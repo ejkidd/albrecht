@@ -303,11 +303,14 @@ def _cellranger_name(path: Path) -> str:
                                 "count"))
 
 
-def _read_cellranger(path: Path, allow_raw: bool, notes: list[str]) -> tuple[pd.Series, dict]:
-    raw = "raw_feature_bc_matrix" in str(path)
-    if raw and not allow_raw:
-        raise ValueError(f"{path} is a raw matrix: it includes empty droplets, whose ambient RNA would be counted "
-                         "as cells. Use filtered_feature_bc_matrix, or pass allow_raw to sum it anyway.")
+def _read_cellranger_matrix(path: Path):
+    """(features x barcodes sparse counts, Gene Expression only; labels; barcodes; features dropped).
+
+    Labels are Ensembl IDs where HGNC knows them, the feature name otherwise.
+    """
+    from scipy import sparse
+
+    path = Path(path)
     if path.is_dir() or path.suffix != ".h5":
         from scipy.io import mmread
 
@@ -322,39 +325,47 @@ def _read_cellranger(path: Path, allow_raw: bool, notes: list[str]) -> tuple[pd.
 
         mtx = find("matrix.mtx")
         with (gzip.open(mtx, "rb") if mtx.suffix == ".gz" else open(mtx, "rb")) as fh:
-            M = (mmread(fh, spmatrix=False) if "spmatrix" in mmread.__code__.co_varnames else mmread(fh)).tocsr()
+            M = (mmread(fh, spmatrix=False) if "spmatrix" in mmread.__code__.co_varnames else mmread(fh))
+        M = sparse.csr_matrix(M)
         feats = pd.read_csv(find("features.tsv", "genes.tsv"), sep="\t", header=None, dtype=str)
         ids, symbols = feats.iloc[:, 0].to_numpy(), feats.iloc[:, 1].to_numpy()
         ftype = feats.iloc[:, 2].to_numpy() if feats.shape[1] > 2 else np.array(["Gene Expression"] * len(feats))
-        n_cells = M.shape[1]
-        totals = np.asarray(M.sum(axis=1)).ravel()
+        barcodes = pd.read_csv(find("barcodes.tsv"), header=None, dtype=str).iloc[:, 0].tolist()
     else:
         try:
             import h5py
         except ImportError as exc:
             raise ValueError("reading Cell Ranger .h5 needs h5py (pip install 'albrecht[h5]'), or point at the "
                              "filtered_feature_bc_matrix directory instead") from exc
-        from scipy.sparse import csc_matrix
-
         with h5py.File(path, "r") as f:
             g = f["matrix"]
             shape = tuple(g["shape"][()])
-            M = csc_matrix((g["data"][()], g["indices"][()], g["indptr"][()]), shape=shape)
+            M = sparse.csc_matrix((g["data"][()], g["indices"][()], g["indptr"][()]), shape=shape).tocsr()
             ids = g["features/id"][()].astype(str)
             symbols = g["features/name"][()].astype(str)
             ftype = g["features/feature_type"][()].astype(str)
-        n_cells = shape[1]
-        totals = np.asarray(M.sum(axis=1)).ravel()
+            barcodes = g["barcodes"][()].astype(str).tolist() if "barcodes" in g else [str(i) for i in
+                                                                                       range(shape[1])]
     keep = ftype == "Gene Expression"
+    labels = [i if genes.current_symbol(i) != genes.strip_version(i) else s
+              for i, s in zip(ids[keep], symbols[keep])]
+    return M[np.flatnonzero(keep)], labels, barcodes, int((~keep).sum())
+
+
+def _read_cellranger(path: Path, allow_raw: bool, notes: list[str]) -> tuple[pd.Series, dict]:
+    raw = "raw_feature_bc_matrix" in str(path)
+    if raw and not allow_raw:
+        raise ValueError(f"{path} is a raw matrix: it includes empty droplets, whose ambient RNA would be counted "
+                         "as cells. Use filtered_feature_bc_matrix, or pass allow_raw to sum it anyway.")
+    M, labels, barcodes, dropped = _read_cellranger_matrix(path)
+    totals = np.asarray(M.sum(axis=1)).ravel()
+    n_cells = M.shape[1]
     name = _cellranger_name(path)
-    # prefer the Ensembl ID, which survives symbol renaming; keep the symbol where HGNC has no match
-    label = [i if genes.current_symbol(i) != genes.strip_version(i) else s for i, s in zip(ids[keep], symbols[keep])]
-    counts = pd.Series(totals[keep].astype(float), index=label).groupby(level=0).sum()
+    counts = pd.Series(totals.astype(float), index=labels).groupby(level=0).sum()
     counts.name = name
-    qc = {"file": str(path), "cells": int(n_cells), "umis": int(totals[keep].sum()),
-          "median_umis_per_cell": None, "non_gene_expression_features_dropped": int((~keep).sum())}
-    if n_cells:
-        qc["median_umis_per_cell"] = float(np.median(np.asarray(M[keep].sum(axis=0)).ravel()))
+    qc = {"file": str(path), "cells": int(n_cells), "umis": int(totals.sum()),
+          "median_umis_per_cell": float(np.median(np.asarray(M.sum(axis=0)).ravel())) if n_cells else None,
+          "non_gene_expression_features_dropped": dropped}
     if n_cells < 500:
         notes.append(f"{name}: only {n_cells} cells; the pseudobulk is noisy")
     return counts, qc

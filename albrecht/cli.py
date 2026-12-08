@@ -1,4 +1,4 @@
-"""Command line: albrecht run | states | comms | inspect | info | mcp | ask."""
+"""Command line: albrecht run | states | comms | spatial | spatial-reference | inspect | info | mcp | ask."""
 from __future__ import annotations
 
 import argparse
@@ -88,6 +88,33 @@ def _comms(args) -> int:
     return 0
 
 
+def _spatial(args) -> int:
+    import pandas as pd
+
+    from . import spatial
+
+    spots = spatial.read_spaceranger(args.outs)
+    reference = pd.read_csv(args.reference, sep=None, engine="python", index_col=0)
+    immune = [t.strip() for t in args.immune.split(",")] if args.immune else None
+    print(f"{len(spots.barcodes)} spots under tissue, {reference.shape[1]} reference types", file=sys.stderr)
+    table = spatial.deconvolve_spots(spots, reference, immune=immune, neighbours=args.neighbours)
+    if args.output:
+        table.to_csv(args.output, float_format="%.4g")
+        print(f"wrote {args.output}", file=sys.stderr)
+    else:
+        table.to_csv(sys.stdout, float_format="%.4g")
+    return 0
+
+
+def _spatial_reference(args) -> int:
+    from . import spatial
+
+    ref = spatial.build_reference(args.matrix, args.labels, min_cells=args.min_cells)
+    ref.to_csv(args.output, sep="\t", float_format="%.4g")
+    print(f"wrote {ref.shape[0]} genes x {ref.shape[1]} cell types to {args.output}", file=sys.stderr)
+    return 0
+
+
 def _inspect(args) -> int:
     loaded = _load(args)
     print(json.dumps(_provenance(loaded), indent=2, default=str))
@@ -162,6 +189,21 @@ def parser() -> argparse.ArgumentParser:
     c.add_argument("--top", type=int, default=20, help="interactions per library to print without -o")
     c.add_argument("-o", "--output", help="folder for interactions.csv and sender_receiver.csv")
     c.set_defaults(func=_comms)
+
+    sp = sub.add_parser("spatial", help="experimental: cell-type and leukocyte fractions per Visium spot")
+    sp.add_argument("outs", help="Space Ranger outs folder (or a Visium HD binned_outputs/square_XXXum folder)")
+    sp.add_argument("--reference", required=True, help="genes x cell types, mean CPM (see spatial-reference)")
+    sp.add_argument("--immune", help="comma-separated reference types to sum as leukocytes")
+    sp.add_argument("--neighbours", type=int, default=0, help="pool each spot with spots this many steps away")
+    sp.add_argument("-o", "--output", help="CSV file for the per-spot table")
+    sp.set_defaults(func=_spatial)
+
+    sr = sub.add_parser("spatial-reference", help="build reference profiles from labelled single-cell counts")
+    sr.add_argument("matrix", help="Cell Ranger filtered_feature_bc_matrix (folder or .h5) or .h5ad")
+    sr.add_argument("labels", help="CSV/TSV of barcode, cell type (or an .obs column name for .h5ad)")
+    sr.add_argument("-o", "--output", required=True, help="TSV to write")
+    sr.add_argument("--min-cells", type=int, default=20)
+    sr.set_defaults(func=_spatial_reference)
 
     n = sub.add_parser("inspect", help="read input and report its format, pipeline QC and identifier mapping")
     _input_args(n)
