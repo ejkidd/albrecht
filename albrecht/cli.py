@@ -1,4 +1,4 @@
-"""Command line: albrecht run | states | comms | spatial | spatial-reference | mirna | inspect | info | mcp | ask."""
+"""Command line: albrecht run | states | comms | spatial | spatial-reference | mirna | tissue | tissue-reference | inspect | info | mcp | ask."""
 from __future__ import annotations
 
 import argparse
@@ -134,6 +134,36 @@ def _mirna(args) -> int:
     return 0
 
 
+def _tissue(args) -> int:
+    from . import tissue
+
+    loaded = _load(args)
+    ref = tissue.load(args.reference) if args.reference else tissue.organ(args.organ)
+    if loaded.depth is None:
+        print("note: input is CPM; the fit treats each library as one million reads", file=sys.stderr)
+        counts = loaded.cpm
+    else:
+        counts = loaded.cpm * loaded.depth / 1e6
+    fit = tissue.deconvolve_bulk(counts.fillna(0), ref, use_content=not args.rna_share)
+    fit.to_csv(args.output or sys.stdout, float_format="%.4g")
+    return 0
+
+
+def _tissue_reference(args) -> int:
+    from . import tissue
+
+    counts, cells = tissue.read_pseudobulk(args.prefix + "_counts.csv.gz", args.prefix + "_cells.csv")
+    ref = tissue.build(counts, cells, min_cells=args.min_cells, min_donors=args.min_donors)
+    tissue.save(ref, args.output)
+    print(f"wrote {ref.profiles.shape[1]} cell types to {args.output}", file=sys.stderr)
+    if args.check:
+        res = tissue.held_out_check(counts, cells, min_cells=args.min_cells)
+        res.to_csv(args.check, index=False, float_format="%.4g")
+        err = (res["estimate"] - res["truth"]).abs().groupby(res["cell_type"]).mean()
+        print(err.sort_values().to_string(), file=sys.stderr)
+    return 0
+
+
 def _inspect(args) -> int:
     loaded = _load(args)
     print(json.dumps(_provenance(loaded), indent=2, default=str))
@@ -233,6 +263,23 @@ def parser() -> argparse.ArgumentParser:
                     help="also fit leukocyte fractions (unreliable; for method development)")
     mi.add_argument("-o", "--output", help="CSV to write")
     mi.set_defaults(func=_mirna)
+
+    ti = sub.add_parser("tissue", help="experimental: cell composition of bulk RNA-seq from solid tissues")
+    _input_args(ti)
+    g = ti.add_mutually_exclusive_group(required=True)
+    g.add_argument("--organ", help="a shipped reference")
+    g.add_argument("--reference", help="a reference CSV made by tissue-reference")
+    ti.add_argument("--rna-share", action="store_true", help="report shares of RNA instead of cells")
+    ti.add_argument("-o", "--output", help="CSV to write")
+    ti.set_defaults(func=_tissue)
+
+    tr = sub.add_parser("tissue-reference", help="build a tissue reference from per-donor cell-type pseudobulks")
+    tr.add_argument("prefix", help="PREFIX of PREFIX_counts.csv.gz and PREFIX_cells.csv")
+    tr.add_argument("-o", "--output", required=True)
+    tr.add_argument("--min-cells", type=int, default=30)
+    tr.add_argument("--min-donors", type=int, default=1)
+    tr.add_argument("--check", help="also run the held-out-donor check and write it here")
+    tr.set_defaults(func=_tissue_reference)
 
     n = sub.add_parser("inspect", help="read input and report its format, pipeline QC and identifier mapping")
     _input_args(n)
