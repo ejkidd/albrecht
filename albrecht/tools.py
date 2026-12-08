@@ -12,7 +12,7 @@ import numpy as np
 import pandas as pd
 
 from .core import deconvolve
-from .io import UNITS, read_expression, to_cpm
+from .ingest import FORMATS, STRANDEDNESS, UNITS, Loaded, load
 from .model import engine, heads
 
 # Above this many libraries a call returns summaries; full tables go to output_dir.
@@ -46,20 +46,29 @@ def _summary(df: pd.DataFrame) -> dict[str, dict[str, float]]:
                 "min": round(float(df[c].min()), 4), "max": round(float(df[c].max()), 4)} for c in df.columns}
 
 
-def _load(path: str, units: str) -> tuple[pd.DataFrame, str]:
-    p = Path(path).expanduser()
-    if not p.is_file():
-        raise FileNotFoundError(f"no such file: {p}")
-    return to_cpm(read_expression(p), units)
+def _load(path: str, units: str = "auto", format: str = "auto", strandedness: str = "auto",
+          tx2gene: str | None = None) -> Loaded:
+    return load(Path(path).expanduser(), format=format, units=units, strandedness=strandedness, tx2gene=tx2gene)
 
 
-def run_deconvolution(path: str, units: str = "auto", output_dir: str | None = None) -> dict[str, Any]:
-    cpm, read_as = _load(path, units)
+def _input_report(loaded: Loaded) -> dict[str, Any]:
+    qc = loaded.qc
+    if len(qc) > PER_LIBRARY_LIMIT:
+        qc = {k: qc[k] for k in list(qc)[:PER_LIBRARY_LIMIT]}
+    return {"format": loaded.source, "units_read_as": loaded.units, "identifiers": loaded.ids,
+            "notes": loaded.notes, "pipeline_qc": qc}
+
+
+def run_deconvolution(path: str, units: str = "auto", output_dir: str | None = None, format: str = "auto",
+                      strandedness: str = "auto", tx2gene: str | None = None) -> dict[str, Any]:
+    loaded = _load(path, units, format, strandedness, tx2gene)
+    cpm = loaded.cpm
     result = deconvolve(cpm)
     out: dict[str, Any] = {
         "libraries": int(cpm.shape[1]),
         "genes_in_input": int(cpm.shape[0]),
-        "units_read_as": read_as,
+        "units_read_as": loaded.units,
+        "input": _input_report(loaded),
         "max_genes_filled": int(result.genes_filled.max()),
         "tables": POPULATIONS,
     }
@@ -80,8 +89,10 @@ def run_deconvolution(path: str, units: str = "auto", output_dir: str | None = N
     return out
 
 
-def inspect_expression(path: str, units: str = "auto") -> dict[str, Any]:
-    cpm, read_as = _load(path, units)
+def inspect_expression(path: str, units: str = "auto", format: str = "auto", strandedness: str = "auto",
+                       tx2gene: str | None = None) -> dict[str, Any]:
+    loaded = _load(path, units, format, strandedness, tx2gene)
+    cpm, read_as = loaded.cpm, loaded.units
     genes = set(cpm.index)
     coverage = {}
     for hid, head in enumerate(heads().neutrophils_lymphocytes + heads().monocytes):
@@ -96,6 +107,7 @@ def inspect_expression(path: str, units: str = "auto") -> dict[str, Any]:
         "library_names": [str(c) for c in cpm.columns[:20]],
         "genes": int(cpm.shape[0]),
         "units_read_as": read_as,
+        "input": _input_report(loaded),
         "cpm_column_sums": {"min": float(sums.min()), "max": float(sums.max())},
         "missing_values": int(np.isnan(cpm.to_numpy(dtype=float)).sum()),
         "model_gene_coverage": coverage,
@@ -106,7 +118,9 @@ def describe_model() -> dict[str, Any]:
     h = heads()
     return {
         "method": "ALBRECHT: leukocyte composition of whole-blood bulk RNA-seq",
-        "input": "Genes x libraries table, HGNC gene symbols as row names; raw counts or CPM over all genes.",
+        "input": "A genes x libraries table (HGNC symbols or Ensembl gene IDs; raw counts or CPM over all genes), or "
+                 "the output of Salmon, kallisto, STAR (ReadsPerGene), featureCounts, htseq-count, RSEM or Cell "
+                 "Ranger, as a file or a folder holding one output per library.",
         "tables": POPULATIONS,
         "leukocyte_populations": ["Neutrophils", "Lymphocytes", "Monocytes", *h.populations],
         "limitations": LIMITATIONS,
@@ -114,19 +128,30 @@ def describe_model() -> dict[str, Any]:
 
 
 _UNITS_SCHEMA = {"type": "string", "enum": list(UNITS),
-                 "description": "How to read the values: raw counts, CPM, or auto-detect (default)."}
+                 "description": "How to read a plain table: raw counts, CPM, or auto-detect (default). 'tpm' is "
+                                "refused with an explanation; pipeline outputs always use their read counts."}
+_INPUT_PROPS = {
+    "path": {"type": "string", "description": "A table file, a pipeline output file, or a folder of pipeline "
+                                              "outputs (one per library)."},
+    "units": _UNITS_SCHEMA,
+    "format": {"type": "string", "enum": list(FORMATS),
+               "description": "Input format; auto-detected by default. Set it when a folder mixes pipelines."},
+    "strandedness": {"type": "string", "enum": list(STRANDEDNESS),
+                     "description": "STAR only: which ReadsPerGene column to use; inferred by default."},
+    "tx2gene": {"type": "string", "description": "Salmon/kallisto only: transcript-to-gene table or the GTF the "
+                                                 "index was built from, needed when transcript names carry no gene."},
+}
 
 TOOLS = [
     {
         "name": "deconvolve",
-        "description": "Estimate leukocyte composition for every library in a whole-blood bulk RNA-seq table on "
-                       "disk. Returns per-library fractions (or summaries for large files) for three tables: "
+        "description": "Estimate leukocyte composition for every library in whole-blood bulk RNA-seq on disk (a "
+                       "table or Salmon/kallisto/STAR/featureCounts/htseq/RSEM/Cell Ranger output). Returns per-library fractions (or summaries for large files) for three tables: "
                        "leukocytes, lineages and subsets.",
         "parameters": {
             "type": "object",
             "properties": {
-                "path": {"type": "string", "description": "CSV or TSV file, genes as rows, libraries as columns."},
-                "units": _UNITS_SCHEMA,
+                **_INPUT_PROPS,
                 "output_dir": {"type": "string", "description": "Optional folder to write the full result "
                                                                 "tables to as CSV."},
             },
@@ -137,12 +162,12 @@ TOOLS = [
     },
     {
         "name": "inspect_expression",
-        "description": "Check an expression table before deconvolving it: size, units, missing values and how "
-                       "many of the model's genes it contains.",
+        "description": "Check expression input before deconvolving it: detected format, units, pipeline QC "
+                       "(mapping rate, strandedness, cells), identifier mapping, and how many of the model's genes "
+                       "it contains.",
         "parameters": {
             "type": "object",
-            "properties": {"path": {"type": "string", "description": "CSV or TSV file to check."},
-                           "units": _UNITS_SCHEMA},
+            "properties": dict(_INPUT_PROPS),
             "required": ["path"],
             "additionalProperties": False,
         },

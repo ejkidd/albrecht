@@ -1,4 +1,4 @@
-"""Command line: albrecht run | info | mcp | ask."""
+"""Command line: albrecht run | inspect | info | mcp | ask."""
 from __future__ import annotations
 
 import argparse
@@ -8,13 +8,28 @@ from pathlib import Path
 
 from . import __version__, agent, tools
 from .core import deconvolve
-from .io import UNITS, read_expression, to_cpm
+from .ingest import FORMATS, STRANDEDNESS, UNITS, load
+
+
+def _load(args):
+    loaded = load(args.input, format=args.format, units=args.units, strandedness=args.strandedness,
+                  tx2gene=args.tx2gene, allow_raw=args.allow_raw)
+    cpm = loaded.cpm
+    print(f"{cpm.shape[1]} libraries, {cpm.shape[0]} genes, {loaded.source}, read as {loaded.units}",
+          file=sys.stderr)
+    for note in loaded.notes:
+        print(f"note: {note}", file=sys.stderr)
+    return loaded
+
+
+def _provenance(loaded) -> dict:
+    return {"albrecht": __version__, "format": loaded.source, "units_read_as": loaded.units,
+            "identifiers": loaded.ids, "notes": loaded.notes, "pipeline_qc": loaded.qc}
 
 
 def _run(args) -> int:
-    cpm, units = to_cpm(read_expression(args.input), args.units)
-    print(f"{cpm.shape[1]} libraries, {cpm.shape[0]} genes, read as {units}", file=sys.stderr)
-    result = deconvolve(cpm)
+    loaded = _load(args)
+    result = deconvolve(loaded.cpm)
     if args.output is None:
         result.tables()[args.table].to_csv(sys.stdout, float_format="%.6g")
         return 0
@@ -23,7 +38,14 @@ def _run(args) -> int:
     for name, table in result.tables().items():
         table.to_csv(out / f"{name}.csv", float_format="%.6g")
     result.genes_filled.to_csv(out / "genes_filled.csv")
-    print(f"wrote {', '.join(sorted(p.name for p in out.glob('*.csv')))} to {out}", file=sys.stderr)
+    (out / "input.json").write_text(json.dumps(_provenance(loaded), indent=2, default=str))
+    print(f"wrote input.json and {', '.join(sorted(p.name for p in out.glob('*.csv')))} to {out}", file=sys.stderr)
+    return 0
+
+
+def _inspect(args) -> int:
+    loaded = _load(args)
+    print(json.dumps(_provenance(loaded), indent=2, default=str))
     return 0
 
 
@@ -48,18 +70,37 @@ def _ask(args) -> int:
     return 0
 
 
+def _input_args(p: argparse.ArgumentParser) -> None:
+    p.add_argument("input", nargs="+",
+                   help="a table (genes x libraries; HGNC symbols or Ensembl IDs), or Salmon, kallisto, STAR, "
+                        "featureCounts, htseq-count, RSEM or Cell Ranger output: files, or folders holding one "
+                        "output per library")
+    p.add_argument("--format", choices=FORMATS, default="auto", help="input format (default: detect)")
+    p.add_argument("--units", choices=UNITS, default="auto",
+                   help="for plain tables: raw counts, CPM, or detect (default). TPM is refused with a reason.")
+    p.add_argument("--strandedness", choices=STRANDEDNESS, default="auto",
+                   help="STAR ReadsPerGene column to use (default: infer from the counts)")
+    p.add_argument("--tx2gene", help="Salmon/kallisto: transcript-to-gene table or the GTF the index was built from")
+    p.add_argument("--allow-raw", action="store_true",
+                   help="Cell Ranger: sum a raw matrix (empty droplets included) instead of refusing it")
+
+
 def parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="albrecht", description="Leukocyte composition of whole-blood bulk RNA-seq.")
     p.add_argument("--version", action="version", version=f"albrecht {__version__}")
     sub = p.add_subparsers(dest="command", required=True)
 
     r = sub.add_parser("run", help="deconvolve an expression table")
-    r.add_argument("input", help="CSV or TSV, genes as rows (HGNC symbols), libraries as columns")
-    r.add_argument("-o", "--output", help="folder for leukocytes.csv, lineages.csv, subsets.csv, genes_filled.csv")
-    r.add_argument("--units", choices=UNITS, default="auto", help="raw counts, CPM, or detect (default)")
+    _input_args(r)
+    r.add_argument("-o", "--output", help="folder for leukocytes.csv, lineages.csv, subsets.csv, genes_filled.csv "
+                                          "and input.json")
     r.add_argument("--table", choices=("leukocytes", "lineages", "subsets"), default="leukocytes",
                    help="table to print when no output folder is given")
     r.set_defaults(func=_run)
+
+    n = sub.add_parser("inspect", help="read input and report its format, pipeline QC and identifier mapping")
+    _input_args(n)
+    n.set_defaults(func=_inspect)
 
     i = sub.add_parser("info", help="describe the populations and the input the model expects")
     i.set_defaults(func=_info)
