@@ -1,4 +1,4 @@
-"""Command line: albrecht run | states | inspect | info | mcp | ask."""
+"""Command line: albrecht run | states | comms | inspect | info | mcp | ask."""
 from __future__ import annotations
 
 import argparse
@@ -67,6 +67,27 @@ def _states(args) -> int:
     return 0
 
 
+def _comms(args) -> int:
+    import pandas as pd
+
+    from . import comms
+
+    loaded = _load(args)
+    profiles = pd.read_csv(args.reference, sep=None, engine="python", index_col=0)
+    fractions = deconvolve(loaded.cpm).lineages
+    table = comms.communication(loaded.cpm, fractions, profiles, min_expression=args.min_expression,
+                                database=args.database)
+    if args.output is None:
+        table.groupby("library").head(args.top).to_csv(sys.stdout, index=False, float_format="%.4g")
+        return 0
+    out = Path(args.output)
+    out.mkdir(parents=True, exist_ok=True)
+    table.to_csv(out / "interactions.csv", index=False, float_format="%.4g")
+    comms.summary(table).to_csv(out / "sender_receiver.csv", index=False, float_format="%.4g")
+    print(f"wrote interactions.csv and sender_receiver.csv to {out}", file=sys.stderr)
+    return 0
+
+
 def _inspect(args) -> int:
     loaded = _load(args)
     print(json.dumps(_provenance(loaded), indent=2, default=str))
@@ -130,6 +151,17 @@ def parser() -> argparse.ArgumentParser:
                                        "sample checks (globin, mitochondrial share, sex)")
     _input_args(st)
     st.set_defaults(func=_states)
+
+    c = sub.add_parser("comms", help="experimental: ligand-receptor communication potential between lineages "
+                                      "(CellPhoneDB v5, downloaded on first use)")
+    _input_args(c)
+    c.add_argument("--reference", required=True,
+                   help="genes x lineages reference profiles (CPM) with columns Neutrophil, B, CD4T, CD8T, NK, Mono")
+    c.add_argument("--database", help="folder with CellPhoneDB input tables (default: download and cache)")
+    c.add_argument("--min-expression", type=float, default=1.0, help="CPM within a lineage to count a gene")
+    c.add_argument("--top", type=int, default=20, help="interactions per library to print without -o")
+    c.add_argument("-o", "--output", help="folder for interactions.csv and sender_receiver.csv")
+    c.set_defaults(func=_comms)
 
     n = sub.add_parser("inspect", help="read input and report its format, pipeline QC and identifier mapping")
     _input_args(n)
