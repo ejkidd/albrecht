@@ -1,0 +1,24 @@
+{
+ "lineage_weights": {
+  "B": {
+   "single_cell": 0.5,
+   "sorted": 0.5
+  },
+  "CD4T": {
+   "single_cell": 0.5,
+   "sorted": 0.5
+  },
+  "CD8T": {
+   "single_cell": 0.235,
+   "sorted": 0.765
+  },
+  "NK": {
+   "single_cell": 0.197,
+   "sorted": 0.803
+  },
+  "Mono": {
+   "single_cell": 0.5,
+   "sorted": 0.5
+  }
+ }
+}
