@@ -28,10 +28,28 @@ pip install "albrecht[agents] @ git+https://github.com/ejkidd/albrecht"
 
 ## Input
 
-A table with genes as rows and samples as columns, as CSV or TSV (optionally gzipped). Row names are HGNC gene
-symbols (`CD14`, `FCGR3B`, ...); Ensembl IDs are refused. Values are either raw read counts or counts per million
+`albrecht run` and `albrecht.load()` read the output of common pipelines directly, from a file or from a folder
+holding one output per library:
+
+| Pipeline | What is read | Decisions made for you |
+| --- | --- | --- |
+| Salmon | `quant.sf`, `quant.genes.sf`, `aux_info/meta_info.json` | Transcripts summed to genes as `NumReads` (never TPM). Gene from GENCODE headers, or `--tx2gene` (table or GTF). Low mapping rate flagged. |
+| kallisto | `abundance.tsv`, `run_info.json` | As Salmon, with `est_counts`. |
+| STAR | `ReadsPerGene.out.tab`, `Log.final.out` | Strandedness inferred from the two stranded columns (≥80% on one strand is stranded; dUTP/TruSeq Stranded is `reverse`); unclear libraries use the unstranded column and are flagged. |
+| featureCounts, htseq-count, RSEM | their standard outputs | Library names taken from the BAM names; `__` summary rows dropped; RSEM `expected_count`. |
+| Cell Ranger | `filtered_feature_bc_matrix` (folder or `.h5`, `count` or `multi`) | Summed over called cells to a pseudobulk; antibody and CRISPR features dropped; raw matrices refused (empty droplets). Neutrophils are under-captured by droplet methods, which is reported. |
+| nf-core/rnaseq | merged `gene_counts` tables | `gene_id` used, `gene_name` where HGNC has no match. |
+
+Counts per million are computed over every feature before identifiers are mapped. Ensembl IDs (versioned, GENCODE
+`_PAR_Y` included) and renamed symbols are mapped with a bundled HGNC table (downloaded 2026-12-08), and genes the
+model knows under an older name are matched to it. `albrecht inspect` shows what was detected, the pipeline QC and
+how identifiers were resolved; `run -o` writes the same to `input.json`.
+
+A plain table works as before: genes as rows and samples as columns, as CSV or TSV (optionally gzipped). Row names are HGNC gene
+symbols (`CD14`, `FCGR3B`, ...) or Ensembl gene IDs. Values are either raw read counts or counts per million
 computed over all genes. Counts are detected when every value is an integer and converted to CPM; pass
-`--units counts` or `--units cpm` to say which explicitly. TPM is not CPM.
+`--units counts` or `--units cpm` to say which explicitly. TPM is not CPM, and `--units tpm` is refused with the
+reason: give the counts it came from.
 
 Genes the table lacks are filled with reference values. The number filled per sample is reported, and a large
 number means the estimate rests on fewer genes than the model was trained with.
@@ -54,6 +72,34 @@ writes four files to `results/`:
 Without `-o`, the leukocyte table is printed to standard output (`--table lineages` or `--table subsets` for the
 others). `albrecht info` describes the populations and the input.
 
+### Uncertainty
+
+`albrecht run --intervals` adds `intervals.csv`: an estimate, standard deviation and 90% interval for every
+population. Neutrophils, lymphocytes and monocytes get **prediction** intervals that include the error measured
+against differential counts in four held-out cohorts (`albrecht/data/calibration.json`; pooled RMSE 0.10, 0.08 and
+0.03). Most of that error is an offset shared by a cohort. Every other population gets a **stability** interval
+(resampling reads and marker genes), which leaves out model error; the `interval` column says which.
+
+### Immune states and sample checks
+
+`run -o` also writes `states.csv` and `checks.csv` (`albrecht states` prints both). States are short published gene
+sets (six-gene type I interferon score, IFN-gamma, neutrophil granule proteins, acute inflammation, plasmablast,
+proliferation, platelet, erythroid), scored per library as mean z against the whole-blood training cohort: 0 is the
+cohort average. Checks report globin, mitochondrial and ribosomal shares and the sex indicated by XIST and Y genes.
+
+### Experimental modules
+
+These run, are tested on simulated data, and have not been validated against measured composition.
+
+- `albrecht comms`: ligand-receptor communication potential between lineages. Each library's expression is
+  allocated to lineages by fraction × reference profile, then scored with CellPhoneDB v5.0.0 (downloaded on first
+  use, checked by hash, not redistributed). Needs `--reference` profiles for Neutrophil, B, CD4T, CD8T, NK, Mono.
+- `albrecht spatial`: cell-type and leukocyte fractions per Visium spot, by a Poisson fit against a tissue
+  reference that covers non-immune cells as well (`albrecht spatial-reference` builds one from labelled single-cell
+  counts). `--neighbours 1` pools adjacent spots.
+- `albrecht mirna`: leukocyte composition from whole-blood small RNA-seq against sorted-cell miRNA profiles, with
+  erythroid miRNAs excluded unless the reference has a red-cell column.
+
 ## Python
 
 ```python
@@ -74,8 +120,9 @@ DataFrames.
 
 ## Use with an AI assistant (MCP)
 
-`albrecht mcp` serves three tools over stdio: `inspect_expression` checks a file (units, missing values, how many of
-the model's genes it has), `deconvolve` runs ALBRECHT on it, and `describe_model` explains the outputs. Files are
+`albrecht mcp` serves four tools over stdio: `inspect_expression` checks input (format, pipeline QC, units,
+identifier mapping, how many of the model's genes it has), `deconvolve` runs ALBRECHT on it (optionally with
+intervals), `immune_states` scores states and runs the sample checks, and `describe_model` explains the outputs. Files are
 read from the machine the server runs on.
 
 Claude Code:
@@ -99,7 +146,7 @@ command.
 
 ## Use with other AI providers
 
-`albrecht ask` hands a question to a language model along with the same three tools, runs the tools the model asks
+`albrecht ask` hands a question to a language model along with the same tools, runs the tools the model asks
 for, and prints its answer. Tool calls are shown on standard error as they happen.
 
 ```bash
