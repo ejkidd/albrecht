@@ -1,4 +1,4 @@
-"""Command line: albrecht run | states | comms | spatial | spatial-reference | inspect | info | mcp | ask."""
+"""Command line: albrecht run | states | comms | spatial | spatial-reference | mirna | inspect | info | mcp | ask."""
 from __future__ import annotations
 
 import argparse
@@ -115,6 +115,20 @@ def _spatial_reference(args) -> int:
     return 0
 
 
+def _mirna(args) -> int:
+    import pandas as pd
+
+    from . import mirna
+
+    sep = "\t" if any(x in args.input.lower() for x in (".tsv", ".txt", ".tab")) else ","
+    counts = pd.read_csv(args.input, sep=sep, index_col=0)
+    reference = pd.read_csv(args.reference, sep=None, engine="python", index_col=0)
+    fit, details = mirna.deconvolve_mirna(counts, reference)
+    print(json.dumps(details), file=sys.stderr)
+    fit.to_csv(args.output or sys.stdout, float_format="%.4g")
+    return 0
+
+
 def _inspect(args) -> int:
     loaded = _load(args)
     print(json.dumps(_provenance(loaded), indent=2, default=str))
@@ -204,6 +218,12 @@ def parser() -> argparse.ArgumentParser:
     sr.add_argument("-o", "--output", required=True, help="TSV to write")
     sr.add_argument("--min-cells", type=int, default=20)
     sr.set_defaults(func=_spatial_reference)
+
+    mi = sub.add_parser("mirna", help="experimental: leukocyte composition from whole-blood small RNA-seq")
+    mi.add_argument("input", help="mature miRNA x libraries read counts (CSV/TSV)")
+    mi.add_argument("--reference", required=True, help="mature miRNA x cell types, reads per million")
+    mi.add_argument("-o", "--output", help="CSV to write")
+    mi.set_defaults(func=_mirna)
 
     n = sub.add_parser("inspect", help="read input and report its format, pipeline QC and identifier mapping")
     _input_args(n)
