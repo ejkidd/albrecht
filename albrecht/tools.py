@@ -60,10 +60,18 @@ def _input_report(loaded: Loaded) -> dict[str, Any]:
 
 
 def run_deconvolution(path: str, units: str = "auto", output_dir: str | None = None, format: str = "auto",
-                      strandedness: str = "auto", tx2gene: str | None = None) -> dict[str, Any]:
+                      strandedness: str = "auto", tx2gene: str | None = None,
+                      intervals: bool = False) -> dict[str, Any]:
     loaded = _load(path, units, format, strandedness, tx2gene)
     cpm = loaded.cpm
-    result = deconvolve(cpm)
+    bounds = None
+    if intervals:
+        from .uncertainty import intervals as _intervals
+
+        bounds = _intervals(cpm, loaded.depth, replicates=50)
+        result = bounds.estimate
+    else:
+        result = deconvolve(cpm)
     out: dict[str, Any] = {
         "libraries": int(cpm.shape[1]),
         "genes_in_input": int(cpm.shape[0]),
@@ -79,8 +87,18 @@ def run_deconvolution(path: str, units: str = "auto", output_dir: str | None = N
             table.to_csv(d / f"{name}.csv")
         result.genes_filled.to_csv(d / "genes_filled.csv")
         out["written"] = sorted(str(f) for f in d.glob("*.csv"))
+    if bounds is not None:
+        out["intervals"] = {"kind": bounds.kind, "level": bounds.level,
+                            "meaning": "Stability under resampling of reads and marker genes; excludes the "
+                                       "model's error against measured counts, which is usually larger."}
+        if output_dir:
+            d = Path(output_dir).expanduser()
+            bounds.long().to_csv(d / "intervals.csv", index=False)
+            out["written"] = sorted(str(f) for f in d.glob("*.csv"))
     if cpm.shape[1] <= PER_LIBRARY_LIMIT:
         out["per_library"] = {name: _round(t) for name, t in result.tables().items()}
+        if bounds is not None:
+            out["per_library_sd"] = {name: _round(t) for name, t in bounds.sd.items()}
     else:
         out["summary"] = {name: _summary(t) for name, t in result.tables().items()}
         if not output_dir:
@@ -152,6 +170,8 @@ TOOLS = [
             "type": "object",
             "properties": {
                 **_INPUT_PROPS,
+                "intervals": {"type": "boolean", "description": "Also return a standard deviation for every "
+                                                                "fraction (slower: about 100 extra runs)."},
                 "output_dir": {"type": "string", "description": "Optional folder to write the full result "
                                                                 "tables to as CSV."},
             },

@@ -23,8 +23,9 @@ server = MCPServer(
 
 @server.tool(description=tools.TOOLS[0]["description"])
 def deconvolve(path: str, units: Units = "auto", output_dir: str | None = None, format: Format = "auto",
-               strandedness: Strandedness = "auto", tx2gene: str | None = None) -> dict[str, Any]:
-    return tools.run_deconvolution(path, units, output_dir, format, strandedness, tx2gene)
+               strandedness: Strandedness = "auto", tx2gene: str | None = None,
+               intervals: bool = False) -> dict[str, Any]:
+    return tools.run_deconvolution(path, units, output_dir, format, strandedness, tx2gene, intervals)
 
 
 @server.tool(description=tools.TOOLS[1]["description"])

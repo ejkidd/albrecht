@@ -29,7 +29,16 @@ def _provenance(loaded) -> dict:
 
 def _run(args) -> int:
     loaded = _load(args)
-    result = deconvolve(loaded.cpm)
+    bounds = None
+    if args.intervals:
+        from .uncertainty import intervals
+
+        print(f"resampling {args.intervals} times per source for {args.level:.0%} stability intervals",
+              file=sys.stderr)
+        bounds = intervals(loaded.cpm, loaded.depth, replicates=args.intervals, level=args.level)
+        result = bounds.estimate
+    else:
+        result = deconvolve(loaded.cpm)
     if args.output is None:
         result.tables()[args.table].to_csv(sys.stdout, float_format="%.6g")
         return 0
@@ -38,6 +47,8 @@ def _run(args) -> int:
     for name, table in result.tables().items():
         table.to_csv(out / f"{name}.csv", float_format="%.6g")
     result.genes_filled.to_csv(out / "genes_filled.csv")
+    if bounds is not None:
+        bounds.long().to_csv(out / "intervals.csv", index=False, float_format="%.6g")
     (out / "input.json").write_text(json.dumps(_provenance(loaded), indent=2, default=str))
     print(f"wrote input.json and {', '.join(sorted(p.name for p in out.glob('*.csv')))} to {out}", file=sys.stderr)
     return 0
@@ -94,6 +105,10 @@ def parser() -> argparse.ArgumentParser:
     _input_args(r)
     r.add_argument("-o", "--output", help="folder for leukocytes.csv, lineages.csv, subsets.csv, genes_filled.csv "
                                           "and input.json")
+    r.add_argument("--intervals", type=int, nargs="?", const=100, default=0, metavar="N",
+                   help="add stability intervals from N resamples of reads and marker genes (default 100); "
+                        "written to intervals.csv")
+    r.add_argument("--level", type=float, default=0.9, help="interval coverage (default 0.9)")
     r.add_argument("--table", choices=("leukocytes", "lineages", "subsets"), default="leukocytes",
                    help="table to print when no output folder is given")
     r.set_defaults(func=_run)

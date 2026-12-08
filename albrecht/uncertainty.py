@@ -1,0 +1,115 @@
+"""Approximate uncertainty for every estimated fraction.
+
+Two sources are resampled separately and their variances added:
+
+* **counting noise**: when the read depth of a library is known, its counts are redrawn from a Poisson
+  distribution at that depth and the library is estimated again;
+* **marker choice**: a random 20% of the model's marker genes is withheld (the ridge heads then use the reference
+  value, the reference fits drop the gene), and the library is estimated again. Withholding *d* of *n* genes is a
+  delete-d jackknife, so the spread is scaled by (n - d) / d before it is added.
+
+The interval is the estimate plus or minus z standard deviations, clipped to [0, 1]. Without calibration it is a
+*stability* interval: how much the estimate moves with sampling and with the marker panel. It does not include the
+model's error against measured composition, which is usually larger. Pass ``calibration`` (residual standard
+deviation per population from a held-out comparison with flow cytometry or a differential count) to add that error
+and get a prediction interval.
+
+The subset regressors keep their full marker set in every replicate: they are retrained for each distinct marker
+set, which would make resampling them slow.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+import numpy as np
+import pandas as pd
+from scipy.stats import norm
+
+from . import genes
+from .core import Result, deconvolve
+from .model import engine
+
+
+@dataclass
+class Intervals:
+    """Per table: estimate, standard deviation, lower and upper bound (libraries x populations)."""
+
+    estimate: Result
+    sd: dict[str, pd.DataFrame]
+    lower: dict[str, pd.DataFrame]
+    upper: dict[str, pd.DataFrame]
+    level: float
+    replicates: int
+    kind: str  # "stability" or "prediction"
+
+    def long(self) -> pd.DataFrame:
+        """One row per library, table and population."""
+        rows = []
+        for name, est in self.estimate.tables().items():
+            for lib in est.index:
+                for pop in est.columns:
+                    rows.append((lib, name, pop, est.at[lib, pop], self.sd[name].at[lib, pop],
+                                 self.lower[name].at[lib, pop], self.upper[name].at[lib, pop]))
+        return pd.DataFrame(rows, columns=["library", "table", "population", "estimate", "sd", "lower", "upper"])
+
+
+def _stack(results: list[Result]) -> dict[str, np.ndarray]:
+    return {name: np.stack([r.tables()[name].to_numpy() for r in results]) for name in results[0].tables()}
+
+
+def intervals(cpm: pd.DataFrame, depth: pd.Series | None = None, replicates: int = 100, withhold: float = 0.2,
+              level: float = 0.9, seed: int = 0, calibration: dict[str, float] | None = None) -> Intervals:
+    """Estimate with intervals.
+
+    cpm        genes x libraries, linear CPM (as for :func:`albrecht.deconvolve`)
+    depth      reads per library (the sum of its counts); without it only marker choice is resampled
+    replicates resamples per source
+    withhold   share of marker genes withheld per marker replicate
+    level      coverage of the interval, e.g. 0.9
+    calibration residual SD per population name (any table); added to the variance of that population
+    """
+    if not 0 < withhold < 1:
+        raise ValueError("withhold must be between 0 and 1")
+    rng = np.random.default_rng(seed)
+    point = deconvolve(cpm)
+    cpm = cpm.astype(float)
+    cpm.columns = cpm.columns.astype(str)
+
+    protected = set(engine().sup_genes)
+    candidates = np.array(sorted(g for g in genes.model_genes() if g in cpm.index and g not in protected))
+    d = max(1, int(round(withhold * len(candidates))))
+    marker = []
+    for _ in range(replicates):
+        drop = rng.choice(candidates, size=d, replace=False)
+        marker.append(deconvolve(cpm.drop(index=drop)))
+    var = {k: v.var(axis=0, ddof=1) * (len(candidates) - d) / d for k, v in _stack(marker).items()}
+
+    if depth is not None:
+        depth = depth.reindex(cpm.columns).astype(float)
+        if depth.isna().any() or (depth <= 0).any():
+            raise ValueError("depth must give a positive read count for every library")
+        scale = depth.to_numpy() / 1e6
+        X = cpm.to_numpy()
+        lam = np.where(np.isfinite(X), X * scale, 0.0)
+        technical = []
+        for _ in range(replicates):
+            draw = rng.poisson(lam) / scale
+            draw = np.where(np.isfinite(X), draw, np.nan)
+            sums = np.nansum(draw, axis=0)
+            draw = draw / np.where(sums > 0, sums, 1.0) * 1e6
+            technical.append(deconvolve(pd.DataFrame(draw, index=cpm.index, columns=cpm.columns)))
+        for k, v in _stack(technical).items():
+            var[k] = var[k] + v.var(axis=0, ddof=1)
+
+    z = norm.ppf(0.5 + level / 2)
+    sd, lower, upper = {}, {}, {}
+    calibration = calibration or {}
+    for name, est in point.tables().items():
+        extra = np.array([calibration.get(c, 0.0) ** 2 for c in est.columns])
+        s = pd.DataFrame(np.sqrt(var[name] + extra[None, :]), index=est.index, columns=est.columns)
+        sd[name] = s
+        # clipped to [0, 1], but never past the estimate itself (a subset estimate can sit just below zero)
+        lower[name] = np.minimum((est - z * s).clip(lower=0.0, upper=1.0), est)
+        upper[name] = np.maximum((est + z * s).clip(lower=0.0, upper=1.0), est)
+    kind = "prediction" if calibration else "stability"
+    return Intervals(estimate=point, sd=sd, lower=lower, upper=upper, level=level, replicates=replicates, kind=kind)

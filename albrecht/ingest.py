@@ -62,6 +62,7 @@ class Loaded:
     notes    decisions and warnings worth showing the user
     qc       per-library details from the pipeline (mapping rate, strandedness, cells, ...)
     ids      how row identifiers were resolved
+    depth    reads (or UMIs) per library when the input held counts, else None
     """
 
     cpm: pd.DataFrame
@@ -70,6 +71,7 @@ class Loaded:
     notes: list[str] = field(default_factory=list)
     qc: dict[str, dict] = field(default_factory=dict)
     ids: dict[str, int] = field(default_factory=dict)
+    depth: pd.Series | None = None
 
 
 # ------------------------------------------------------------------------------------------------ helpers
@@ -476,6 +478,7 @@ def load(paths: str | Path | list[str | Path], format: str = "auto", units: str 
     notes: list[str] = []
     qc: dict[str, dict] = {}
     frames: list[pd.DataFrame] = []
+    depths: list[pd.Series | None] = []
     kinds = set()
     read_as = "counts"
     for path in paths:
@@ -484,9 +487,12 @@ def load(paths: str | Path | list[str | Path], format: str = "auto", units: str 
         if kind == "table":
             df, read_as = _table(files[0], units, notes)
             frames.append(df if read_as == "cpm" else _cpm(df))
+            depths.append(None if read_as == "cpm" else df.sum(axis=0))
             continue
         if kind == "featurecounts":
-            frames.append(_cpm(_read_featurecounts(files[0])))
+            df = _read_featurecounts(files[0])
+            frames.append(_cpm(df))
+            depths.append(df.sum(axis=0))
             continue
         parts = []
         for f in files:
@@ -506,7 +512,9 @@ def load(paths: str | Path | list[str | Path], format: str = "auto", units: str 
                 raise ValueError(f"unknown format {kind}")
             qc[str(s.name)] = q
             parts.append(s)
-        frames.append(_cpm(_combine(parts)))
+        combined = _combine(parts)
+        frames.append(_cpm(combined))
+        depths.append(combined.sum(axis=0))
         read_as = "estimated counts" if kind in ("salmon", "kallisto", "rsem") else "counts"
     if len(kinds) > 1:
         notes.append(f"libraries come from different pipelines ({', '.join(sorted(kinds))}); compare them with care")
@@ -525,4 +533,7 @@ def load(paths: str | Path | list[str | Path], format: str = "auto", units: str 
         notes.append(f"{ids['unmapped_ensembl']} Ensembl IDs have no HGNC symbol (mostly novel lncRNAs and "
                      "pseudogenes); they still count towards library size")
     cpm.columns = cpm.columns.astype(str)
-    return Loaded(cpm=cpm, source="+".join(sorted(kinds)), units=read_as, notes=notes, qc=qc, ids=ids)
+    depth = None if any(d is None for d in depths) else pd.concat(depths)
+    if depth is not None:
+        depth.index = depth.index.astype(str)
+    return Loaded(cpm=cpm, source="+".join(sorted(kinds)), units=read_as, notes=notes, qc=qc, ids=ids, depth=depth)
