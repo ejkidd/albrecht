@@ -12,11 +12,13 @@ The interval is the estimate plus or minus z standard deviations, clipped to [0,
 
 For populations with a measured held-out error (``data/calibration.json``: neutrophils, lymphocytes and monocytes
 from differential counts in four cohorts plus COMBAT mass cytometry; eosinophils, basophils, T, NK and B cells,
-pDC, plasma cells and the Neutrophil, B, NK and Mono lineages from COMBAT), that error is added, which makes these
+pDC, plasma cells, the CD4 T, CD8 T, gamma-delta T, naive and memory B and CD16 monocyte fractions of leukocytes
+and the Neutrophil, B, NK and Mono lineages from COMBAT), that error is added, which makes these
 *prediction* intervals: where the measured value is likely to fall. Most of that error is an offset shared by a
 whole cohort, so libraries from one study tend to sit on the same side of the truth.
 
-Every other population (the T, B and monocyte subsets, CD4T and CD8T lineages, and the subsets table) has a
+Every other population (the other T, NK and monocyte subsets, the CD4T and CD8T lineages, and the whole subsets
+table, whose shares are within each parent population) has a
 *stability* interval: how much the estimate moves with sampling and with the marker panel. It leaves out the
 model's error against measured composition, which is usually larger, because no held-out error is available for
 them yet. The ``interval`` column of :meth:`Intervals.long` says which is which.
@@ -53,10 +55,10 @@ class Intervals:
     upper: dict[str, pd.DataFrame]
     level: float
     replicates: int
-    calibrated: frozenset[str]  # populations with prediction intervals; the rest are stability intervals
+    calibrated: frozenset[str]  # "table:population" with prediction intervals; the rest are stability intervals
 
-    def kind(self, population: str) -> str:
-        return "prediction" if population in self.calibrated else "stability"
+    def kind(self, population: str, table: str = "leukocytes") -> str:
+        return "prediction" if f"{table}:{population}" in self.calibrated else "stability"
 
     def long(self) -> pd.DataFrame:
         """One row per library, table and population."""
@@ -65,7 +67,7 @@ class Intervals:
             for lib in est.index:
                 for pop in est.columns:
                     rows.append((lib, name, pop, est.at[lib, pop], self.sd[name].at[lib, pop],
-                                 self.lower[name].at[lib, pop], self.upper[name].at[lib, pop], self.kind(pop)))
+                                 self.lower[name].at[lib, pop], self.upper[name].at[lib, pop], self.kind(pop, name)))
         return pd.DataFrame(rows, columns=["library", "table", "population", "estimate", "sd", "lower", "upper",
                                            "interval"])
 
@@ -123,13 +125,20 @@ def intervals(cpm: pd.DataFrame, depth: pd.Series | None = None, replicates: int
     sd, lower, upper = {}, {}, {}
     if calibration is None:
         calibration = default_calibration()
+    def cal(table: str, pop: str) -> float:
+        # A bare name is a fraction of leukocytes (or a lineage share). The subsets table uses the same names in
+        # other units (shares within the parent population), so it only takes "subsets:<name>" keys.
+        if f"{table}:{pop}" in calibration:
+            return calibration[f"{table}:{pop}"]
+        return 0.0 if table == "subsets" else calibration.get(pop, 0.0)
+
     for name, est in point.tables().items():
-        extra = np.array([calibration.get(c, 0.0) ** 2 for c in est.columns])
+        extra = np.array([cal(name, c) ** 2 for c in est.columns])
         s = pd.DataFrame(np.sqrt(var[name] + extra[None, :]), index=est.index, columns=est.columns)
         sd[name] = s
         # clipped to [0, 1], but never past the estimate itself (a subset estimate can sit just below zero)
         lower[name] = np.minimum((est - z * s).clip(lower=0.0, upper=1.0), est)
         upper[name] = np.maximum((est + z * s).clip(lower=0.0, upper=1.0), est)
-    calibrated = frozenset(c for t in point.tables().values() for c in t.columns if calibration.get(c))
+    calibrated = frozenset(f"{n}:{c}" for n, t in point.tables().items() for c in t.columns if cal(n, c))
     return Intervals(estimate=point, sd=sd, lower=lower, upper=upper, level=level, replicates=replicates,
                      calibrated=calibrated)

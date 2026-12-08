@@ -111,3 +111,22 @@ among classified leukocytes.
 These errors feed the prediction intervals. The lineage B estimate runs about 4 points high in this cohort, where
 B cells are rare. PBMC flow cytometry in COMBAT (frozen cells, monocyte subsets) did not agree with the monocyte
 subset estimates (r near 0); freezing and PBMC isolation change monocyte subsets, so this was not used.
+
+### Subsets
+
+The subsets were gated within the COMBAT major cell types (`combat_cytof_gate.R`, v2: density valleys that ignore
+the zero spike, floored at 0.75 arcsinh). Gates that gave implausible frequencies were not used: Treg (1.7% of
+CD4), MAIT (0.7% of T), naive CD4 and CD8 (7%), CD56-bright NK (75% of NK), and CD14 monocytes and cDC (the CD14
+gate fell back to a fixed cut). Those subsets keep stability intervals. As fractions of leukocytes:
+
+| Population | Measured mean | RMSE | Bias | r |
+| --- | ---: | ---: | ---: | ---: |
+| CD4 T | 0.0645 | 0.0370 | +0.0167 | 0.85 |
+| CD8 T | 0.0304 | 0.0310 | -0.0160 | 0.86 |
+| Gamma-delta T | 0.0020 | 0.0034 | +0.0003 | 0.57 |
+| Naive B (IgD+ CD27−) | 0.0049 | 0.0044 | +0.0016 | 0.74 |
+| Other B (memory) | 0.0049 | 0.0043 | -0.0012 | 0.70 |
+| CD16 monocytes (CD14− CD16+) | 0.0020 | 0.0075 | +0.0061 | 0.42 |
+
+These errors feed the prediction intervals for the same names in the leukocytes table. The subsets table, whose
+shares are within each parent population, keeps stability intervals.
