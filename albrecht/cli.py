@@ -1,4 +1,4 @@
-"""Command line: albrecht run | inspect | info | mcp | ask."""
+"""Command line: albrecht run | states | inspect | info | mcp | ask."""
 from __future__ import annotations
 
 import argparse
@@ -49,8 +49,21 @@ def _run(args) -> int:
     result.genes_filled.to_csv(out / "genes_filled.csv")
     if bounds is not None:
         bounds.long().to_csv(out / "intervals.csv", index=False, float_format="%.6g")
+    from . import states
+
+    states.scores(loaded.cpm)[0].to_csv(out / "states.csv", float_format="%.4g")
+    states.checks(loaded.cpm).to_csv(out / "checks.csv", float_format="%.4g")
     (out / "input.json").write_text(json.dumps(_provenance(loaded), indent=2, default=str))
     print(f"wrote input.json and {', '.join(sorted(p.name for p in out.glob('*.csv')))} to {out}", file=sys.stderr)
+    return 0
+
+
+def _states(args) -> int:
+    from . import states
+
+    loaded = _load(args)
+    table = states.scores(loaded.cpm)[0].join(states.checks(loaded.cpm))
+    table.to_csv(sys.stdout, float_format="%.4g")
     return 0
 
 
@@ -103,8 +116,8 @@ def parser() -> argparse.ArgumentParser:
 
     r = sub.add_parser("run", help="deconvolve an expression table")
     _input_args(r)
-    r.add_argument("-o", "--output", help="folder for leukocytes.csv, lineages.csv, subsets.csv, genes_filled.csv "
-                                          "and input.json")
+    r.add_argument("-o", "--output", help="folder for leukocytes.csv, lineages.csv, subsets.csv, genes_filled.csv, "
+                                          "states.csv, checks.csv and input.json")
     r.add_argument("--intervals", type=int, nargs="?", const=100, default=0, metavar="N",
                    help="add stability intervals from N resamples of reads and marker genes (default 100); "
                         "written to intervals.csv")
@@ -112,6 +125,11 @@ def parser() -> argparse.ArgumentParser:
     r.add_argument("--table", choices=("leukocytes", "lineages", "subsets"), default="leukocytes",
                    help="table to print when no output folder is given")
     r.set_defaults(func=_run)
+
+    st = sub.add_parser("states", help="immune-state scores (interferon, granulopoiesis, plasmablasts, ...) and "
+                                       "sample checks (globin, mitochondrial share, sex)")
+    _input_args(st)
+    st.set_defaults(func=_states)
 
     n = sub.add_parser("inspect", help="read input and report its format, pipeline QC and identifier mapping")
     _input_args(n)

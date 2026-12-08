@@ -132,6 +132,26 @@ def inspect_expression(path: str, units: str = "auto", format: str = "auto", str
     }
 
 
+def immune_states(path: str, units: str = "auto", format: str = "auto", strandedness: str = "auto",
+                  tx2gene: str | None = None) -> dict[str, Any]:
+    from . import states
+
+    loaded = _load(path, units, format, strandedness, tx2gene)
+    sc, used = states.scores(loaded.cpm)
+    ck = states.checks(loaded.cpm)
+    out: dict[str, Any] = {"libraries": int(loaded.cpm.shape[1]), "input": _input_report(loaded),
+                           "how_to_read": states.describe(), "genes_used": used["genes_used"].to_dict()}
+    if loaded.cpm.shape[1] <= PER_LIBRARY_LIMIT:
+        out["scores"] = _round(sc)
+        out["checks"] = {lib: {k: (round(float(v), 4) if isinstance(v, (float, np.floating)) else v)
+                               for k, v in row.items()} for lib, row in ck.iterrows()}
+    else:
+        out["scores_summary"] = _summary(sc)
+        out["sex_calls"] = ck["sex"].value_counts().to_dict()
+        out["flagged_libraries"] = {lib: f for lib, f in ck["flags"].items() if f}
+    return out
+
+
 def describe_model() -> dict[str, Any]:
     h = heads()
     return {
@@ -192,6 +212,16 @@ TOOLS = [
             "additionalProperties": False,
         },
         "function": inspect_expression,
+    },
+    {
+        "name": "immune_states",
+        "description": "Score each library for immune states (type I and II interferon, neutrophil granule "
+                       "proteins/emergency granulopoiesis, acute inflammation, plasmablasts, proliferation, "
+                       "platelet and erythroid signal) against the whole-blood training cohort, and check it "
+                       "(globin and mitochondrial share, sex from XIST and Y genes).",
+        "parameters": {"type": "object", "properties": dict(_INPUT_PROPS), "required": ["path"],
+                       "additionalProperties": False},
+        "function": immune_states,
     },
     {
         "name": "describe_model",

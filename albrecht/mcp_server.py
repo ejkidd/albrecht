@@ -21,20 +21,26 @@ server = MCPServer(
 )
 
 
-@server.tool(description=tools.TOOLS[0]["description"])
+@server.tool(description=tools._BY_NAME["deconvolve"]["description"])
 def deconvolve(path: str, units: Units = "auto", output_dir: str | None = None, format: Format = "auto",
                strandedness: Strandedness = "auto", tx2gene: str | None = None,
                intervals: bool = False) -> dict[str, Any]:
     return tools.run_deconvolution(path, units, output_dir, format, strandedness, tx2gene, intervals)
 
 
-@server.tool(description=tools.TOOLS[1]["description"])
+@server.tool(description=tools._BY_NAME["inspect_expression"]["description"])
 def inspect_expression(path: str, units: Units = "auto", format: Format = "auto",
                        strandedness: Strandedness = "auto", tx2gene: str | None = None) -> dict[str, Any]:
     return tools.inspect_expression(path, units, format, strandedness, tx2gene)
 
 
-@server.tool(description=tools.TOOLS[2]["description"])
+@server.tool(description=tools._BY_NAME["immune_states"]["description"])
+def immune_states(path: str, units: Units = "auto", format: Format = "auto", strandedness: Strandedness = "auto",
+                  tx2gene: str | None = None) -> dict[str, Any]:
+    return tools.immune_states(path, units, format, strandedness, tx2gene)
+
+
+@server.tool(description=tools._BY_NAME["describe_model"]["description"])
 def describe_model() -> dict[str, Any]:
     return tools.describe_model()
 
