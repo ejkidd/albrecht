@@ -309,6 +309,39 @@ lung_fine,pulmonary alveolar type 2 cell,4,11594,0.2995,0.0781
 lung_fine,respiratory tract goblet cell,4,1040,0.03118,0.02085
 lung_fine,vascular associated smooth muscle cell,2,103,0.0009362,0.02374
 lung_fine,vein endothelial cell,4,1336,0.02162,0.009604
+lymph_node,B cell,6,54746,0.357,0.0588
+lymph_node,"CD4-positive, alpha-beta thymocyte",1,117,0.001086,
+lymph_node,"CD8-positive, alpha-beta thymocyte",1,54,0.0007204,
+lymph_node,NK cell,6,2324,0.1057,0.1073
+lymph_node,T cell,6,61601,0.345,0.2327
+lymph_node,dendritic cell,3,125,0.005552,0.01189
+lymph_node,endothelial cell,1,136,0.001096,0.0004801
+lymph_node,macrophage,6,1794,0.0166,0.003997
+lymph_node,monocyte,6,1670,0.01126,0.05009
+lymph_node,neutrophil,3,283,0.0004131,0.001373
+lymph_node,plasma cell,6,5944,0.128,0.03584
+lymph_node,stromal cell,1,106,2.829e-05,
+lymph_node_fine,B cell,6,54746,0.3569,0.04566
+lymph_node_fine,"CD4-positive, alpha-beta T cell",6,39280,0.2039,0.1696
+lymph_node_fine,"CD4-positive, alpha-beta thymocyte",1,117,0.001086,
+lymph_node_fine,"CD8-positive, alpha-beta T cell",6,14682,0.06764,0.04015
+lymph_node_fine,"CD8-positive, alpha-beta thymocyte",1,54,0.0007204,
+lymph_node_fine,T cell,5,1257,0.002641,0.1377
+lymph_node_fine,classical monocyte,5,549,0.003323,0.003001
+lymph_node_fine,endothelial cell,1,136,0.001096,0.0005427
+lymph_node_fine,innate lymphoid cell,3,744,0.09623,0.1108
+lymph_node_fine,intermediate monocyte,4,263,0.001719,0.002435
+lymph_node_fine,macrophage,6,1794,0.0166,0.006748
+lymph_node_fine,mast cell,3,186,0.002658,0.000798
+lymph_node_fine,mature NK T cell,6,1024,0.002992,0.02134
+lymph_node_fine,monocyte,5,738,0.005973,0.04726
+lymph_node_fine,myeloid dendritic cell,3,111,0.005285,0.007282
+lymph_node_fine,"naive thymus-derived CD4-positive, alpha-beta T cell",6,4154,0.05981,0.1126
+lymph_node_fine,natural killer cell,6,1579,0.009477,0.006963
+lymph_node_fine,neutrophil,3,283,0.0004131,0.0007863
+lymph_node_fine,plasma cell,6,5944,0.128,0.03821
+lymph_node_fine,regulatory T cell,4,961,0.005311,0.01107
+lymph_node_fine,stromal cell,1,106,2.829e-05,
 mammary,T cell,2,3610,0.05446,
 mammary,basal cell,2,1819,0.02569,
 mammary,endothelial cell,2,1534,0.0516,

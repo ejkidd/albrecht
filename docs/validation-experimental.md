@@ -46,6 +46,7 @@ library, and the fit was compared with that donor's share of reads per type.
 | heart | 6 | 11 (10) | 0.030 | 15 (14) | 0.026 |
 | large intestine | 5 | 15 (14) | 0.036 | 23 (20) | 0.018 |
 | liver | 4 | 13 (13) | 0.055 | 20 (16) | 0.048 |
+| lymph node | 6 | 12 (9) | 0.036 | 21 (18) | 0.016 |
 | lung | 4 | 15 (14) | 0.028 | 29 (28) | 0.017 |
 | mammary | 2 | 8 (0) | – | 12 (0) | – |
 | muscle | 6 | 15 (14) | 0.023 | 23 (21) | 0.020 |
