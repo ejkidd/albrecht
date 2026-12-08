@@ -1,0 +1,824 @@
+{
+ "heads": {
+  "nl0": {
+   "transform": "log2",
+   "scaling": "z",
+   "link": "logit",
+   "outputs": [
+    "Neutrophils",
+    "Lymphocytes",
+    "Monocytes"
+   ]
+  },
+  "nl1": {
+   "transform": "log2",
+   "scaling": "center",
+   "link": "logit",
+   "outputs": [
+    "Neutrophils",
+    "Lymphocytes",
+    "Monocytes"
+   ]
+  },
+  "m0": {
+   "transform": "log2",
+   "scaling": "center",
+   "link": "logit",
+   "outputs": [
+    "Neutrophils",
+    "Lymphocytes",
+    "Monocytes"
+   ]
+  },
+  "m1": {
+   "transform": "log2",
+   "scaling": "z",
+   "link": "logit",
+   "outputs": [
+    "Neutrophils",
+    "Lymphocytes",
+    "Monocytes"
+   ]
+  },
+  "eb0": {
+   "transform": "log2",
+   "scaling": "center",
+   "link": "sqrt",
+   "outputs": [
+    "Eosinophils",
+    "Basophils"
+   ]
+  },
+  "eb1": {
+   "transform": "log2",
+   "scaling": "none",
+   "link": "sqrt",
+   "outputs": [
+    "Eosinophils",
+    "Basophils"
+   ]
+  },
+  "eb2": {
+   "transform": "log2",
+   "scaling": "center",
+   "link": "sqrt",
+   "outputs": [
+    "Eosinophils",
+    "Basophils"
+   ]
+  },
+  "eb3": {
+   "transform": "log2",
+   "scaling": "none",
+   "link": "logit",
+   "outputs": [
+    "Eosinophils",
+    "Basophils"
+   ]
+  },
+  "sub0": {
+   "transform": "log2",
+   "scaling": "z",
+   "link": "logit",
+   "outputs": [
+    "T_cells",
+    "CD4_T",
+    "CD8_T",
+    "NK_cells",
+    "B_cells",
+    "Treg",
+    "MAIT",
+    "gdT",
+    "CD14_mono",
+    "CD16_mono",
+    "Int_mono",
+    "CD4_naive",
+    "CD4_memory",
+    "CD8_naive",
+    "CD8_memory",
+    "NK_bright",
+    "NK_dim",
+    "B_naive",
+    "B_memory",
+    "Plasma_cells",
+    "pDC",
+    "cDC"
+   ]
+  },
+  "sub1": {
+   "transform": "clr",
+   "scaling": "z",
+   "link": "logit",
+   "outputs": [
+    "T_cells",
+    "CD4_T",
+    "CD8_T",
+    "NK_cells",
+    "B_cells",
+    "Treg",
+    "MAIT",
+    "gdT",
+    "CD14_mono",
+    "CD16_mono",
+    "Int_mono",
+    "CD4_naive",
+    "CD4_memory",
+    "CD8_naive",
+    "CD8_memory",
+    "NK_bright",
+    "NK_dim",
+    "B_naive",
+    "B_memory",
+    "Plasma_cells",
+    "pDC",
+    "cDC"
+   ]
+  },
+  "sub2": {
+   "transform": "log2",
+   "scaling": "z",
+   "link": "sqrt",
+   "outputs": [
+    "T_cells",
+    "CD4_T",
+    "CD8_T",
+    "NK_cells",
+    "B_cells",
+    "Treg",
+    "MAIT",
+    "gdT",
+    "CD14_mono",
+    "CD16_mono",
+    "Int_mono",
+    "CD4_naive",
+    "CD4_memory",
+    "CD8_naive",
+    "CD8_memory",
+    "NK_bright",
+    "NK_dim",
+    "B_naive",
+    "B_memory",
+    "Plasma_cells",
+    "pDC",
+    "cDC"
+   ]
+  },
+  "sub3": {
+   "transform": "clr",
+   "scaling": "z",
+   "link": "sqrt",
+   "outputs": [
+    "T_cells",
+    "CD4_T",
+    "CD8_T",
+    "NK_cells",
+    "B_cells",
+    "Treg",
+    "MAIT",
+    "gdT",
+    "CD14_mono",
+    "CD16_mono",
+    "Int_mono",
+    "CD4_naive",
+    "CD4_memory",
+    "CD8_naive",
+    "CD8_memory",
+    "NK_bright",
+    "NK_dim",
+    "B_naive",
+    "B_memory",
+    "Plasma_cells",
+    "pDC",
+    "cDC"
+   ]
+  },
+  "sub4": {
+   "transform": "clr",
+   "scaling": "z",
+   "link": "logit",
+   "outputs": [
+    "T_cells",
+    "CD4_T",
+    "CD8_T",
+    "NK_cells",
+    "B_cells",
+    "Treg",
+    "MAIT",
+    "gdT",
+    "CD14_mono",
+    "CD16_mono",
+    "Int_mono",
+    "CD4_naive",
+    "CD4_memory",
+    "CD8_naive",
+    "CD8_memory",
+    "NK_bright",
+    "NK_dim",
+    "B_naive",
+    "B_memory",
+    "Plasma_cells",
+    "pDC",
+    "cDC"
+   ]
+  },
+  "sub5": {
+   "transform": "log2",
+   "scaling": "z",
+   "link": "logit",
+   "outputs": [
+    "T_cells",
+    "CD4_T",
+    "CD8_T",
+    "NK_cells",
+    "B_cells",
+    "Treg",
+    "MAIT",
+    "gdT",
+    "CD14_mono",
+    "CD16_mono",
+    "Int_mono",
+    "CD4_naive",
+    "CD4_memory",
+    "CD8_naive",
+    "CD8_memory",
+    "NK_bright",
+    "NK_dim",
+    "B_naive",
+    "B_memory",
+    "Plasma_cells",
+    "pDC",
+    "cDC"
+   ]
+  },
+  "sub6": {
+   "transform": "clr",
+   "scaling": "z",
+   "link": "sqrt",
+   "outputs": [
+    "T_cells",
+    "CD4_T",
+    "CD8_T",
+    "NK_cells",
+    "B_cells",
+    "Treg",
+    "MAIT",
+    "gdT",
+    "CD14_mono",
+    "CD16_mono",
+    "Int_mono",
+    "CD4_naive",
+    "CD4_memory",
+    "CD8_naive",
+    "CD8_memory",
+    "NK_bright",
+    "NK_dim",
+    "B_naive",
+    "B_memory",
+    "Plasma_cells",
+    "pDC",
+    "cDC"
+   ]
+  },
+  "sub7": {
+   "transform": "log2",
+   "scaling": "none",
+   "link": "logit",
+   "outputs": [
+    "T_cells",
+    "CD4_T",
+    "CD8_T",
+    "NK_cells",
+    "B_cells",
+    "Treg",
+    "MAIT",
+    "gdT",
+    "CD14_mono",
+    "CD16_mono",
+    "Int_mono",
+    "CD4_naive",
+    "CD4_memory",
+    "CD8_naive",
+    "CD8_memory",
+    "NK_bright",
+    "NK_dim",
+    "B_naive",
+    "B_memory",
+    "Plasma_cells",
+    "pDC",
+    "cDC"
+   ]
+  },
+  "sub8": {
+   "transform": "log2",
+   "scaling": "none",
+   "link": "sqrt",
+   "outputs": [
+    "T_cells",
+    "CD4_T",
+    "CD8_T",
+    "NK_cells",
+    "B_cells",
+    "Treg",
+    "MAIT",
+    "gdT",
+    "CD14_mono",
+    "CD16_mono",
+    "Int_mono",
+    "CD4_naive",
+    "CD4_memory",
+    "CD8_naive",
+    "CD8_memory",
+    "NK_bright",
+    "NK_dim",
+    "B_naive",
+    "B_memory",
+    "Plasma_cells",
+    "pDC",
+    "cDC"
+   ]
+  },
+  "sub9": {
+   "transform": "log2",
+   "scaling": "none",
+   "link": "logit",
+   "outputs": [
+    "T_cells",
+    "CD4_T",
+    "CD8_T",
+    "NK_cells",
+    "B_cells",
+    "Treg",
+    "MAIT",
+    "gdT",
+    "CD14_mono",
+    "CD16_mono",
+    "Int_mono",
+    "CD4_naive",
+    "CD4_memory",
+    "CD8_naive",
+    "CD8_memory",
+    "NK_bright",
+    "NK_dim",
+    "B_naive",
+    "B_memory",
+    "Plasma_cells",
+    "pDC",
+    "cDC"
+   ]
+  },
+  "sub10": {
+   "transform": "log2",
+   "scaling": "center",
+   "link": "sqrt",
+   "outputs": [
+    "T_cells",
+    "CD4_T",
+    "CD8_T",
+    "NK_cells",
+    "B_cells",
+    "Treg",
+    "MAIT",
+    "gdT",
+    "CD14_mono",
+    "CD16_mono",
+    "Int_mono",
+    "CD4_naive",
+    "CD4_memory",
+    "CD8_naive",
+    "CD8_memory",
+    "NK_bright",
+    "NK_dim",
+    "B_naive",
+    "B_memory",
+    "Plasma_cells",
+    "pDC",
+    "cDC"
+   ]
+  },
+  "sub11": {
+   "transform": "log2",
+   "scaling": "none",
+   "link": "logit",
+   "outputs": [
+    "T_cells",
+    "CD4_T",
+    "CD8_T",
+    "NK_cells",
+    "B_cells",
+    "Treg",
+    "MAIT",
+    "gdT",
+    "CD14_mono",
+    "CD16_mono",
+    "Int_mono",
+    "CD4_naive",
+    "CD4_memory",
+    "CD8_naive",
+    "CD8_memory",
+    "NK_bright",
+    "NK_dim",
+    "B_naive",
+    "B_memory",
+    "Plasma_cells",
+    "pDC",
+    "cDC"
+   ]
+  },
+  "sub12": {
+   "transform": "log2",
+   "scaling": "z",
+   "link": "sqrt",
+   "outputs": [
+    "T_cells",
+    "CD4_T",
+    "CD8_T",
+    "NK_cells",
+    "B_cells",
+    "Treg",
+    "MAIT",
+    "gdT",
+    "CD14_mono",
+    "CD16_mono",
+    "Int_mono",
+    "CD4_naive",
+    "CD4_memory",
+    "CD8_naive",
+    "CD8_memory",
+    "NK_bright",
+    "NK_dim",
+    "B_naive",
+    "B_memory",
+    "Plasma_cells",
+    "pDC",
+    "cDC"
+   ]
+  },
+  "sub13": {
+   "transform": "log2",
+   "scaling": "z",
+   "link": "sqrt",
+   "outputs": [
+    "T_cells",
+    "CD4_T",
+    "CD8_T",
+    "NK_cells",
+    "B_cells",
+    "Treg",
+    "MAIT",
+    "gdT",
+    "CD14_mono",
+    "CD16_mono",
+    "Int_mono",
+    "CD4_naive",
+    "CD4_memory",
+    "CD8_naive",
+    "CD8_memory",
+    "NK_bright",
+    "NK_dim",
+    "B_naive",
+    "B_memory",
+    "Plasma_cells",
+    "pDC",
+    "cDC"
+   ]
+  },
+  "sub14": {
+   "transform": "log2",
+   "scaling": "center",
+   "link": "sqrt",
+   "outputs": [
+    "T_cells",
+    "CD4_T",
+    "CD8_T",
+    "NK_cells",
+    "B_cells",
+    "Treg",
+    "MAIT",
+    "gdT",
+    "CD14_mono",
+    "CD16_mono",
+    "Int_mono",
+    "CD4_naive",
+    "CD4_memory",
+    "CD8_naive",
+    "CD8_memory",
+    "NK_bright",
+    "NK_dim",
+    "B_naive",
+    "B_memory",
+    "Plasma_cells",
+    "pDC",
+    "cDC"
+   ]
+  },
+  "sub15": {
+   "transform": "log2",
+   "scaling": "center",
+   "link": "logit",
+   "outputs": [
+    "T_cells",
+    "CD4_T",
+    "CD8_T",
+    "NK_cells",
+    "B_cells",
+    "Treg",
+    "MAIT",
+    "gdT",
+    "CD14_mono",
+    "CD16_mono",
+    "Int_mono",
+    "CD4_naive",
+    "CD4_memory",
+    "CD8_naive",
+    "CD8_memory",
+    "NK_bright",
+    "NK_dim",
+    "B_naive",
+    "B_memory",
+    "Plasma_cells",
+    "pDC",
+    "cDC"
+   ]
+  },
+  "sub16": {
+   "transform": "log2",
+   "scaling": "center",
+   "link": "logit",
+   "outputs": [
+    "T_cells",
+    "CD4_T",
+    "CD8_T",
+    "NK_cells",
+    "B_cells",
+    "Treg",
+    "MAIT",
+    "gdT",
+    "CD14_mono",
+    "CD16_mono",
+    "Int_mono",
+    "CD4_naive",
+    "CD4_memory",
+    "CD8_naive",
+    "CD8_memory",
+    "NK_bright",
+    "NK_dim",
+    "B_naive",
+    "B_memory",
+    "Plasma_cells",
+    "pDC",
+    "cDC"
+   ]
+  },
+  "sub17": {
+   "transform": "clr",
+   "scaling": "center",
+   "link": "logit",
+   "outputs": [
+    "T_cells",
+    "CD4_T",
+    "CD8_T",
+    "NK_cells",
+    "B_cells",
+    "Treg",
+    "MAIT",
+    "gdT",
+    "CD14_mono",
+    "CD16_mono",
+    "Int_mono",
+    "CD4_naive",
+    "CD4_memory",
+    "CD8_naive",
+    "CD8_memory",
+    "NK_bright",
+    "NK_dim",
+    "B_naive",
+    "B_memory",
+    "Plasma_cells",
+    "pDC",
+    "cDC"
+   ]
+  },
+  "sub18": {
+   "transform": "clr",
+   "scaling": "z",
+   "link": "logit",
+   "outputs": [
+    "T_cells",
+    "CD4_T",
+    "CD8_T",
+    "NK_cells",
+    "B_cells",
+    "Treg",
+    "MAIT",
+    "gdT",
+    "CD14_mono",
+    "CD16_mono",
+    "Int_mono",
+    "CD4_naive",
+    "CD4_memory",
+    "CD8_naive",
+    "CD8_memory",
+    "NK_bright",
+    "NK_dim",
+    "B_naive",
+    "B_memory",
+    "Plasma_cells",
+    "pDC",
+    "cDC"
+   ]
+  },
+  "sub19": {
+   "transform": "clr",
+   "scaling": "z",
+   "link": "logit",
+   "outputs": [
+    "T_cells",
+    "CD4_T",
+    "CD8_T",
+    "NK_cells",
+    "B_cells",
+    "Treg",
+    "MAIT",
+    "gdT",
+    "CD14_mono",
+    "CD16_mono",
+    "Int_mono",
+    "CD4_naive",
+    "CD4_memory",
+    "CD8_naive",
+    "CD8_memory",
+    "NK_bright",
+    "NK_dim",
+    "B_naive",
+    "B_memory",
+    "Plasma_cells",
+    "pDC",
+    "cDC"
+   ]
+  },
+  "sub20": {
+   "transform": "clr",
+   "scaling": "center",
+   "link": "logit",
+   "outputs": [
+    "T_cells",
+    "CD4_T",
+    "CD8_T",
+    "NK_cells",
+    "B_cells",
+    "Treg",
+    "MAIT",
+    "gdT",
+    "CD14_mono",
+    "CD16_mono",
+    "Int_mono",
+    "CD4_naive",
+    "CD4_memory",
+    "CD8_naive",
+    "CD8_memory",
+    "NK_bright",
+    "NK_dim",
+    "B_naive",
+    "B_memory",
+    "Plasma_cells",
+    "pDC",
+    "cDC"
+   ]
+  },
+  "sub21": {
+   "transform": "log2",
+   "scaling": "z",
+   "link": "logit",
+   "outputs": [
+    "T_cells",
+    "CD4_T",
+    "CD8_T",
+    "NK_cells",
+    "B_cells",
+    "Treg",
+    "MAIT",
+    "gdT",
+    "CD14_mono",
+    "CD16_mono",
+    "Int_mono",
+    "CD4_naive",
+    "CD4_memory",
+    "CD8_naive",
+    "CD8_memory",
+    "NK_bright",
+    "NK_dim",
+    "B_naive",
+    "B_memory",
+    "Plasma_cells",
+    "pDC",
+    "cDC"
+   ]
+  }
+ },
+ "neutrophils_lymphocytes": [
+  "nl0",
+  "nl1"
+ ],
+ "monocytes": [
+  "m0",
+  "m1"
+ ],
+ "populations": {
+  "Eosinophils": [
+   "eb0",
+   "eb1",
+   "eb2"
+  ],
+  "Basophils": [
+   "eb3"
+  ],
+  "T_cells": [
+   "sub0"
+  ],
+  "CD4_T": [
+   "sub1",
+   "sub2",
+   "sub3"
+  ],
+  "CD8_T": [
+   "sub4"
+  ],
+  "NK_cells": [
+   "sub5"
+  ],
+  "B_cells": [
+   "sub6"
+  ],
+  "Treg": [
+   "sub0",
+   "sub2",
+   "sub7"
+  ],
+  "MAIT": [
+   "sub8",
+   "sub9",
+   "sub10"
+  ],
+  "gdT": [
+   "sub11"
+  ],
+  "CD14_mono": [
+   "sub5"
+  ],
+  "CD16_mono": [
+   "sub12"
+  ],
+  "Int_mono": [
+   "sub12",
+   "sub13",
+   "sub2"
+  ],
+  "CD4_naive": [
+   "sub12",
+   "sub6",
+   "sub2"
+  ],
+  "CD4_memory": [
+   "sub4",
+   "sub1",
+   "sub3"
+  ],
+  "CD8_naive": [
+   "sub14",
+   "sub6",
+   "sub10"
+  ],
+  "CD8_memory": [
+   "sub4",
+   "sub5",
+   "sub9"
+  ],
+  "NK_bright": [
+   "sub15",
+   "sub16",
+   "sub17"
+  ],
+  "NK_dim": [
+   "sub5"
+  ],
+  "B_naive": [
+   "sub6"
+  ],
+  "B_memory": [
+   "sub6"
+  ],
+  "Plasma_cells": [
+   "sub18",
+   "sub19",
+   "sub20"
+  ],
+  "pDC": [
+   "sub21",
+   "sub18",
+   "sub0"
+  ],
+  "cDC": [
+   "sub5"
+  ]
+ }
+}
