@@ -38,6 +38,7 @@ library, and the fit was compared with that donor's share of reads per type.
 
 | Organ | Donors (most for any type) | Coarse types (with error) | Median RMSE | Fine types (with error) | Median RMSE |
 | --- | ---: | ---: | ---: | ---: | ---: |
+| bladder | 6 | 11 (10) | 0.018 | 20 (19) | 0.010 |
 | blood | 8 | 9 (8) | 0.035 | 18 (16) | 0.023 |
 | bone marrow | 7 | 12 (12) | 0.036 | 19 (18) | 0.030 |
 | eye | 4 | 21 (15) | 0.038 | 25 (18) | 0.032 |

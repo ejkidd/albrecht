@@ -1,4 +1,35 @@
 tissue,cell_type,donors,cells,mean_rna_share,rmse
+bladder,B cell,3,458,0.005941,0.007725
+bladder,NK cell,1,106,0.001223,0.01894
+bladder,T cell,6,12224,0.09343,0.07577
+bladder,bladder urothelial cell,6,27241,0.5742,0.03588
+bladder,endothelial cell,5,694,0.02569,0.005452
+bladder,erythrocyte,1,63,0.0002014,
+bladder,macrophage,6,3152,0.02384,0.007851
+bladder,monocyte,6,4855,0.05019,0.03846
+bladder,neutrophil,2,201,0.0003291,0.001776
+bladder,plasma cell,3,1188,0.04124,0.01691
+bladder,stromal cell,6,16003,0.1773,0.0369
+bladder_fine,B cell,3,458,0.005941,0.005516
+bladder_fine,"CD4-positive, alpha-beta T cell",6,2189,0.01873,0.0318
+bladder_fine,"CD8-positive, alpha-beta T cell",6,4432,0.01232,0.01271
+bladder_fine,T cell,4,764,0.003499,0.007784
+bladder_fine,bladder urothelial cell,6,27241,0.5742,0.03222
+bladder_fine,capillary endothelial cell,1,55,0.0003953,0.01002
+bladder_fine,endothelial cell of lymphatic vessel,1,64,0.001177,0.0005117
+bladder_fine,erythrocyte,1,63,0.0002014,
+bladder_fine,fibroblast,6,13766,0.1608,0.05266
+bladder_fine,macrophage,6,3152,0.02384,0.009561
+bladder_fine,mast cell,5,1551,0.02866,0.01713
+bladder_fine,mature NK T cell,2,78,0.0001192,0.006775
+bladder_fine,monocyte,6,4855,0.05019,0.03373
+bladder_fine,myofibroblast cell,6,3136,0.03001,0.0177
+bladder_fine,natural killer cell,1,106,0.001223,0.01973
+bladder_fine,neutrophil,2,201,0.0003291,0.002395
+bladder_fine,pericyte,5,1169,0.01303,0.007164
+bladder_fine,plasma cell,3,1188,0.04124,0.007778
+bladder_fine,smooth muscle cell,6,1053,0.003442,0.005294
+bladder_fine,vein endothelial cell,5,431,0.0183,0.00649
 blood,B cell,7,3873,0.07565,0.03264
 blood,NK cell,7,3032,0.02864,0.01785
 blood,T cell,8,10193,0.2494,0.03208
