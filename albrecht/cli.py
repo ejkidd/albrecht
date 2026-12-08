@@ -73,7 +73,7 @@ def _comms(args) -> int:
     from . import comms
 
     loaded = _load(args)
-    profiles = pd.read_csv(args.reference, sep=None, engine="python", index_col=0)
+    profiles = pd.read_csv(args.reference, sep=None, engine="python", index_col=0) if args.reference else None
     fractions = deconvolve(loaded.cpm).lineages
     table = comms.communication(loaded.cpm, fractions, profiles, min_expression=args.min_expression,
                                 database=args.database)
@@ -196,8 +196,8 @@ def parser() -> argparse.ArgumentParser:
     c = sub.add_parser("comms", help="experimental: ligand-receptor communication potential between lineages "
                                       "(CellPhoneDB v5, downloaded on first use)")
     _input_args(c)
-    c.add_argument("--reference", required=True,
-                   help="genes x lineages reference profiles (CPM) with columns Neutrophil, B, CD4T, CD8T, NK, Mono")
+    c.add_argument("--reference", help="genes x lineages profiles with columns Neutrophil, B, CD4T, CD8T, NK, Mono "
+                                       "(default: Monaco et al. 2019 sorted cells, shipped)")
     c.add_argument("--database", help="folder with CellPhoneDB input tables (default: download and cache)")
     c.add_argument("--min-expression", type=float, default=1.0, help="CPM within a lineage to count a gene")
     c.add_argument("--top", type=int, default=20, help="interactions per library to print without -o")

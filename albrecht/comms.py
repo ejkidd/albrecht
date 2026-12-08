@@ -13,7 +13,8 @@ Method, for each library on its own:
    BayesPrism-style deconvolution, without the sampling.
 2. **Interactions** come from CellPhoneDB v5.0.0 (curated ligand-receptor pairs, heteromeric complexes included).
    A complex is as expressed as its least expressed subunit. Ligand-receptor pairs between proteins only: small
-   molecules represented by their biosynthetic enzymes are left out.
+   molecules represented by their biosynthetic enzymes are left out, and so are pairs whose ligand is a peptide of
+   a mitochondrial rRNA (humanin, MT-RNR2), whose reads in bulk RNA-seq are rRNA, not ligand.
 3. **Scores.** ``strength`` is the geometric mean of the sender's ligand and the receiver's receptor expression
    (zero when either is below ``min_expression``). ``potential`` multiplies it by the geometric mean of the two
    lineages' cell fractions, so abundant lineages weigh more.
@@ -117,12 +118,14 @@ def interactions(directory: str | None = None) -> tuple[Interaction, ...]:
         a, b = partner(row["partner_a"]), partner(row["partner_b"])
         if a is None or b is None or a[2] or b[2] or "" in a[0] or "" in b[0]:
             continue
+        if any(g.startswith("MT-") for g in a[0] + b[0]):
+            continue  # humanin and other peptides of mitochondrial rRNA: bulk MT-RNR reads are not ligand
         # orient: the receptor side is the partner flagged as a receptor; CellPhoneDB lists the ligand first
         # otherwise
         if a[1] and not b[1]:
             a, b = b, a
         name = row["interactors"] or f"{'+'.join(a[0])}-{'+'.join(b[0])}"
-        out.append(Interaction(name=name, ligand=a[0], receptor=b[0], pathway=row["classification"]))
+        out.append(Interaction(name=name, ligand=a[0], receptor=b[0], pathway=row["classification"] or "unclassified"))
     return tuple(out)
 
 
@@ -163,16 +166,30 @@ def score_library(own: pd.DataFrame, fractions: pd.Series, db: tuple[Interaction
                                        "receptor_cpm", "strength", "potential"])
 
 
-def communication(cpm: pd.DataFrame, fractions: pd.DataFrame, profiles: pd.DataFrame,
+def default_profiles() -> pd.DataFrame:
+    """Lineage reference shipped with ALBRECHT: Monaco et al. 2019 (GSE107011) sorted-cell TPM, median over donors.
+
+    CD4T is 92% conventional CD4 and 8% Treg, close to their ratio in blood. Ratios between lineages, which are all
+    the allocation uses, do not depend on gene length, so TPM serves as well as CPM here.
+    """
+    from .model import DATA
+
+    with (DATA / "lineage_profiles.csv.gz").open("rb") as fh:
+        return pd.read_csv(fh, index_col=0, compression="gzip")
+
+
+def communication(cpm: pd.DataFrame, fractions: pd.DataFrame, profiles: pd.DataFrame | None = None,
                   content: pd.Series | None = None, min_expression: float = MIN_EXPRESSION,
                   database: str | Path | None = None) -> pd.DataFrame:
     """Long table: library, interaction, pathway, sender, receiver, ligand and receptor CPM, strength, potential.
 
     cpm        genes x libraries (linear CPM)
     fractions  libraries x lineages, cell fractions (e.g. ``deconvolve(cpm).lineages``)
-    profiles   genes x lineages, reference expression (CPM) with the same lineage names
+    profiles   genes x lineages, reference expression (CPM) with the same lineage names; default: Monaco lineages
     content    relative mRNA per cell for each lineage (defaults to equal)
     """
+    if profiles is None:
+        profiles = default_profiles()
     missing = [t for t in fractions.columns if t not in profiles.columns]
     if missing:
         raise ValueError(f"reference profiles lack lineages {missing}")
