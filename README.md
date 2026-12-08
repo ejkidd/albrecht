@@ -75,11 +75,10 @@ others). `albrecht info` describes the populations and the input.
 ### Uncertainty
 
 `albrecht run --intervals` adds `intervals.csv`: an estimate, standard deviation and 90% interval for every
-population. Twenty populations get **prediction** intervals that include the error measured against held-out
+population. Twenty-six populations get **prediction** intervals that include the error measured against held-out
 truth (`albrecht/data/calibration.json`): neutrophils, lymphocytes and monocytes against differential counts in
 four cohorts and whole-blood mass cytometry in COMBAT (pooled RMSE 0.096, 0.079, 0.024); eosinophils, basophils,
-T, NK and B cells, pDC, plasma cells, four lineages, and the CD4 T, CD8 T, gamma-delta T, naive B, memory B and
-CD16 monocyte fractions of leukocytes against COMBAT alone (127 libraries, mostly COVID-19 and
+T, NK and B cells, pDC, plasma cells, four lineages, and twelve T, NK, B and monocyte subset fractions of leukocytes against COMBAT alone (127 libraries, mostly COVID-19 and
 sepsis). Most of the error is an offset shared by a cohort. The remaining subsets get **stability** intervals
 (resampling reads and marker genes), which leave out model error; the `interval` column says which.
 

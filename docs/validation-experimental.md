@@ -114,10 +114,13 @@ subset estimates (r near 0); freezing and PBMC isolation change monocyte subsets
 
 ### Subsets
 
-The subsets were gated within the COMBAT major cell types (`combat_cytof_gate.R`, v2: density valleys that ignore
-the zero spike, floored at 0.75 arcsinh). Gates that gave implausible frequencies were not used: Treg (1.7% of
-CD4), MAIT (0.7% of T), naive CD4 and CD8 (7%), CD56-bright NK (75% of NK), and CD14 monocytes and cDC (the CD14
-gate fell back to a fixed cut). Those subsets keep stability intervals. As fractions of leukocytes:
+The subsets were gated within the COMBAT major cell types (`combat_cytof_gate.R`). Density valleys ignore the zero
+spike and are floored at 0.75 arcsinh. Each gate was checked against expected blood frequencies before use. v2
+gave CD4 T, CD8 T, gamma-delta T, B and CD16-monocyte gates. v3 gave Treg (CD25+ CD127lo, 4% of CD4), naive and
+memory CD8 (CD45RA and CD27), and CD56-bright NK (CD16lo, CD56 above the 90th centile of CD16+ NK; 9% of NK). MAIT
+(Va7.2+ CD161+) is 0.7% of T cells, low but expected in COVID-19 and sepsis. Naive and memory CD4 (5% naive), CD14
+and intermediate monocytes, and cDC did not give plausible gates and keep stability intervals. As fractions of
+leukocytes:
 
 | Population | Measured mean | RMSE | Bias | r |
 | --- | ---: | ---: | ---: | ---: |
@@ -126,6 +129,12 @@ gate fell back to a fixed cut). Those subsets keep stability intervals. As fract
 | Gamma-delta T | 0.0020 | 0.0034 | +0.0003 | 0.57 |
 | Naive B (IgD+ CD27−) | 0.0049 | 0.0044 | +0.0016 | 0.74 |
 | Other B (memory) | 0.0049 | 0.0043 | -0.0012 | 0.70 |
+| Treg (CD25+ CD127lo) | 0.0025 | 0.0021 | +0.0016 | 0.80 |
+| MAIT (Va7.2+ CD161+) | 0.0010 | 0.0025 | +0.0015 | 0.77 |
+| Naive CD8 T (CD45RA+ CD27+) | 0.0047 | 0.0052 | -0.0028 | 0.84 |
+| Memory CD8 T (CD45RA−) | 0.0222 | 0.0215 | -0.0105 | 0.81 |
+| CD56-bright NK | 0.0014 | 0.0015 | -0.0001 | 0.52 |
+| CD56-dim NK | 0.0137 | 0.0136 | +0.0106 | 0.87 |
 | CD16 monocytes (CD14− CD16+) | 0.0020 | 0.0075 | +0.0061 | 0.42 |
 
 These errors feed the prediction intervals for the same names in the leukocytes table. The subsets table, whose
