@@ -89,16 +89,19 @@ cohort average. Checks report globin, mitochondrial and ribosomal shares and the
 
 ### Experimental modules
 
-These run, are tested on simulated data, and have not been validated against measured composition.
+These run and are tested on simulated data. `docs/validation-experimental.md` reports how they did on public
+data; none has been validated against measured composition.
 
 - `albrecht comms`: ligand-receptor communication potential between lineages. Each library's expression is
   allocated to lineages by fraction × reference profile, then scored with CellPhoneDB v5.0.0 (downloaded on first
-  use, checked by hash, not redistributed). Needs `--reference` profiles for Neutrophil, B, CD4T, CD8T, NK, Mono.
+  use, checked by hash, not redistributed). Lineage profiles from Monaco et al. 2019 (GSE107011) are shipped.
 - `albrecht spatial`: cell-type and leukocyte fractions per Visium spot, by a Poisson fit against a tissue
   reference that covers non-immune cells as well (`albrecht spatial-reference` builds one from labelled single-cell
-  counts). `--neighbours 1` pools adjacent spots.
-- `albrecht mirna`: leukocyte composition from whole-blood small RNA-seq against sorted-cell miRNA profiles, with
-  erythroid miRNAs excluded unless the reference has a red-cell column.
+  counts). `--neighbours 1` pools adjacent spots. On a public Visium breast cancer sample it separated immune from
+  tumour regions with AUC 0.99.
+- `albrecht mirna`: for whole-blood small RNA-seq, the share of miRNA signal from leukocytes, red cells, platelets
+  and plasma (miR-Blood reference, GSE225872, shipped) and a myeloid:lymphoid index. Leukocyte fractions from miRNA
+  proved unstable and need `--fractions`.
 
 ## Python
 
