@@ -36,7 +36,7 @@ def test_reference_learns_content(pseudobulk):
 
 
 def test_held_out_donors_are_recovered(pseudobulk):
-    res = tissue.held_out_check(*pseudobulk)
+    res = tissue.held_out_check(*pseudobulk, per_type=30)
     err = (res["estimate"] - res["truth"]).abs()
     assert err.mean() < 0.03
 
@@ -45,8 +45,8 @@ def test_without_content_rna_share_is_returned(pseudobulk):
     counts, cells = pseudobulk
     ref = tissue.build(counts, cells, exclude_donors={"d1"})
     bulk = counts[[c for c in counts.columns if c.startswith("d1|")]].sum(axis=1).to_frame("d1")
-    rna = tissue.deconvolve_bulk(bulk, ref, use_content=False).loc["d1"]
-    cellshare = tissue.deconvolve_bulk(bulk, ref).loc["d1"]
+    rna = tissue.deconvolve_bulk(bulk, ref).loc["d1"]
+    cellshare = tissue.deconvolve_bulk(bulk, ref, use_content=True).loc["d1"]
     assert rna["Hepatocyte"] > cellshare["Hepatocyte"]
 
 
@@ -56,3 +56,9 @@ def test_save_and_load(pseudobulk, tmp_path):
     back = tissue.load(tmp_path / "ref.csv")
     pd.testing.assert_series_equal(back.content, ref.content, check_names=False, atol=1e-4)
     assert back.profiles.shape == ref.profiles.shape
+
+
+@pytest.mark.parametrize("name", tissue.ORGANS)
+def test_shipped_organs_load(name):
+    ref = tissue.organ(name)
+    assert ref.profiles.shape[0] > 1000 and (ref.content > 0).all()

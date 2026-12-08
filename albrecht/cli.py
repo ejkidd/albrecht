@@ -144,7 +144,7 @@ def _tissue(args) -> int:
         counts = loaded.cpm
     else:
         counts = loaded.cpm * loaded.depth / 1e6
-    fit = tissue.deconvolve_bulk(counts.fillna(0), ref, use_content=not args.rna_share)
+    fit = tissue.deconvolve_bulk(counts.fillna(0), ref, use_content=args.cells)
     fit.to_csv(args.output or sys.stdout, float_format="%.4g")
     return 0
 
@@ -153,11 +153,12 @@ def _tissue_reference(args) -> int:
     from . import tissue
 
     counts, cells = tissue.read_pseudobulk(args.prefix + "_counts.csv.gz", args.prefix + "_cells.csv")
-    ref = tissue.build(counts, cells, min_cells=args.min_cells, min_donors=args.min_donors)
+    types = {t: tissue.coarse_type(t) for t in {c.split("|", 1)[1] for c in counts.columns}} if args.coarse else None
+    ref = tissue.build(counts, cells, min_cells=args.min_cells, min_donors=args.min_donors, types=types)
     tissue.save(ref, args.output)
     print(f"wrote {ref.profiles.shape[1]} cell types to {args.output}", file=sys.stderr)
     if args.check:
-        res = tissue.held_out_check(counts, cells, min_cells=args.min_cells)
+        res = tissue.held_out_check(counts, cells, min_cells=args.min_cells, types=types)
         res.to_csv(args.check, index=False, float_format="%.4g")
         err = (res["estimate"] - res["truth"]).abs().groupby(res["cell_type"]).mean()
         print(err.sort_values().to_string(), file=sys.stderr)
@@ -269,7 +270,8 @@ def parser() -> argparse.ArgumentParser:
     g = ti.add_mutually_exclusive_group(required=True)
     g.add_argument("--organ", help="a shipped reference")
     g.add_argument("--reference", help="a reference CSV made by tissue-reference")
-    ti.add_argument("--rna-share", action="store_true", help="report shares of RNA instead of cells")
+    ti.add_argument("--cells", action="store_true",
+                    help="report shares of cells (divides by mRNA per cell; less accurate) instead of RNA")
     ti.add_argument("-o", "--output", help="CSV to write")
     ti.set_defaults(func=_tissue)
 
@@ -278,6 +280,7 @@ def parser() -> argparse.ArgumentParser:
     tr.add_argument("-o", "--output", required=True)
     tr.add_argument("--min-cells", type=int, default=30)
     tr.add_argument("--min-donors", type=int, default=1)
+    tr.add_argument("--coarse", action="store_true", help="collapse Tabula Sapiens types (tissue.COARSE_RULES)")
     tr.add_argument("--check", help="also run the held-out-donor check and write it here")
     tr.set_defaults(func=_tissue_reference)
 

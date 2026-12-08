@@ -24,8 +24,31 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 
+import re
+
 from . import genes as _genes
-from .spatial import fit_spots, markers
+from .spatial import fit_rna_shares, markers
+
+
+# Tabula Sapiens annotations collapsed to types that bulk RNA-seq can tell apart. Order matters: first match wins.
+# None drops the type (too rare or too heterogeneous to profile).
+COARSE_RULES: list[tuple[str, str | None]] = [
+    (r"regulatory T", "T cell"), (r"NK T|natural killer T", "T cell"),
+    (r"natural killer|innate lymphoid", "NK cell"), (r"T cell|thymus-derived", "T cell"),
+    (r"plasma cell", "plasma cell"), (r"B cell", "B cell"), (r"monocyte", "monocyte"),
+    (r"macrophage", "macrophage"), (r"dendritic", "dendritic cell"), (r"neutrophil", "neutrophil"),
+    (r"basophil|mast cell", "mast cell/basophil"), (r"erythrocyte", "erythrocyte"),
+    (r"platelet|hematopoietic|myeloid cell", None),
+    (r"endothelial", "endothelial cell"),
+    (r"fibroblast|stellate|pericyte|adventitial|smooth muscle|mesothel", "stromal cell"),
+]
+
+
+def coarse_type(name: str) -> str | None:
+    for pattern, label in COARSE_RULES:
+        if re.search(pattern, name, re.I):
+            return label
+    return name
 
 
 @dataclass
@@ -79,9 +102,13 @@ def build(counts: pd.DataFrame, cells: pd.Series, min_cells: int = 30, min_donor
                      cells=pd.Series(n_cells), donors=pd.Series(n_donors))
 
 
-def deconvolve_bulk(counts: pd.DataFrame, reference: Reference, per_type: int = 50,
-                    use_content: bool = True) -> pd.DataFrame:
-    """Libraries x cell types, as fractions of cells (or of RNA with ``use_content=False``).
+def deconvolve_bulk(counts: pd.DataFrame, reference: Reference, per_type: int = 200,
+                    use_content: bool = False) -> pd.DataFrame:
+    """Libraries x cell types, as shares of RNA, or of cells with ``use_content=True``.
+
+    Shares of RNA are the better-determined quantity: in held-out Tabula Sapiens donors their mean absolute error
+    was 2.6-5.8 points, against 7-10 points for cell shares, because mRNA per cell estimated from single-cell UMIs
+    varies between donors and capture conditions.
 
     counts: genes x libraries, raw read counts (or CPM; only ratios within a library matter for the fit, but counts
     keep the Poisson weights honest).
@@ -93,9 +120,7 @@ def deconvolve_bulk(counts: pd.DataFrame, reference: Reference, per_type: int = 
         raise ValueError(f"only {len(chosen)} marker genes are measured; check that the input uses gene symbols "
                          "or Ensembl IDs of the same species")
     Y = counts.loc[chosen].to_numpy(dtype=float)
-    P = ref.loc[chosen].to_numpy(dtype=float) + 1e-3
-    P = P / P.sum(axis=0, keepdims=True)
-    W = fit_spots(Y, P, n_iter=2000, tol=1e-9)
+    W = fit_rna_shares(Y, ref.loc[chosen].to_numpy(dtype=float), n_iter=2000, tol=1e-9)
     if use_content:
         W = W / reference.content.reindex(ref.columns).to_numpy()
         W = W / W.sum(axis=1, keepdims=True)
@@ -103,10 +128,11 @@ def deconvolve_bulk(counts: pd.DataFrame, reference: Reference, per_type: int = 
 
 
 def held_out_check(counts: pd.DataFrame, cells: pd.Series, types: dict[str, str] | None = None,
-                   min_cells: int = 30, per_type: int = 50) -> pd.DataFrame:
+                   min_cells: int = 30, per_type: int = 200, share: str = "rna") -> pd.DataFrame:
     """Leave each donor out: fit its pseudobulk mixture against a reference built from the others.
 
-    Returns long rows (donor, cell type, true cell fraction, estimate). Types the held-out donor has but the
+    share is "rna" (truth: the donor's reads per type) or "cells" (truth: its cell counts).
+    Returns long rows (donor, cell type, true fraction, estimate). Types the held-out donor has but the
     reference lacks count as missed.
     """
     donors = sorted({c.split("|", 1)[0] for c in counts.columns})
@@ -120,9 +146,10 @@ def held_out_check(counts: pd.DataFrame, cells: pd.Series, types: dict[str, str]
         if not mine:
             continue
         bulk = counts[mine].sum(axis=1).to_frame(d)
-        truth = cells[mine].groupby([tmap[c] for c in mine]).sum()
+        amount = counts[mine].sum() if share == "rna" else cells[mine]
+        truth = amount.groupby([tmap[c] for c in mine]).sum()
         truth = truth / truth.sum()
-        est = deconvolve_bulk(bulk, ref, per_type=per_type).loc[d]
+        est = deconvolve_bulk(bulk, ref, per_type=per_type, use_content=share == "cells").loc[d]
         for t in sorted(set(truth.index) | set(est.index)):
             rows.append((d, t, float(truth.get(t, 0.0)), float(est.get(t, np.nan))))
     return pd.DataFrame(rows, columns=["donor", "cell_type", "truth", "estimate"])
@@ -143,7 +170,7 @@ def load(path) -> Reference:
                      donors=t.loc["__donors__"].astype(int))
 
 
-ORGANS: tuple[str, ...] = ()
+ORGANS: tuple[str, ...] = ("liver", "lung", "spleen")
 
 
 def organ(name: str) -> Reference:

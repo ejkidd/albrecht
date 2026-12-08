@@ -16,11 +16,15 @@ expression to them.
   before fitting: more UMIs, less spatial resolution.
 * **Fit.** y_g ~ Poisson(N * sum_t w_t p_tg), with p_t the type's profile over the markers and w the share of the
   spot's marker UMIs from each type. The EM update for w is the standard one for a mixture with known components; it
-  stays non-negative and sums to 1. Dividing w by each type's relative mRNA content gives cell fractions.
+  stays non-negative and sums to 1. Dividing w by the share of each type's RNA that the markers hold gives shares of
+  RNA, and dividing those by each type's relative mRNA content gives cell fractions.
+* Immunoglobulin, haemoglobin, mitochondrial and ribosomal protein genes are never markers: their level varies
+  between donors more than between cell types.
 """
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -110,8 +114,14 @@ def build_reference(matrix: str | Path, labels: str | Path | pd.Series, min_cell
     return ref.groupby(level=0).sum()
 
 
+# genes whose level swings between donors far more than between cell types (immunoglobulin, haemoglobin),
+# or that track RNA quality rather than identity: never used as markers
+UNSTABLE = re.compile(r"^(IG[HKL][VDJC]|IGH[AGMDE]|JCHAIN|HB[ABDGEZMQ]\d?$|MT-|RP[SL]\d|MALAT1$|NEAT1$)")
+
+
 def markers(reference: pd.DataFrame, per_type: int = 50, min_cpm: float = 10.0) -> list[str]:
     ref = reference.clip(lower=0)
+    ref = ref.loc[[g for g in ref.index if not UNSTABLE.match(str(g))]]
     total = ref.sum(axis=1)
     ok = ref.max(axis=1) >= min_cpm
     spec = ref[ok].div(total[ok], axis=0)
@@ -148,7 +158,8 @@ def neighbours_sum(counts: sparse.csr_matrix, positions: pd.DataFrame, rings: in
 
 
 def fit_spots(Y: np.ndarray, P: np.ndarray, n_iter: int = 300, tol: float = 1e-7) -> np.ndarray:
-    """EM for spot mixtures. Y genes x spots (counts), P genes x types (columns sum to 1). Returns spots x types."""
+    """EM for spot mixtures. Y genes x spots (counts), P genes x types (columns sum to 1). Returns spots x types,
+    as shares of the *marker* counts; see :func:`rna_shares`."""
     k = P.shape[1]
     W = np.full((Y.shape[1], k), 1.0 / k)
     for _ in range(n_iter):
@@ -162,6 +173,20 @@ def fit_spots(Y: np.ndarray, P: np.ndarray, n_iter: int = 300, tol: float = 1e-7
         if done:
             break
     return W
+
+
+def fit_rna_shares(Y: np.ndarray, profiles: np.ndarray, n_iter: int = 300, tol: float = 1e-7) -> np.ndarray:
+    """Shares of all RNA, spots x types. Y genes x spots over the marker genes; profiles the types' CPM over them.
+
+    The EM explains the marker counts, and types differ in how much of their RNA the markers hold, so each share is
+    divided by the type's marker mass before renormalising. Without this, a type with few, highly expressed markers
+    (plasma cells, alveolar type 2 cells) is overestimated several-fold.
+    """
+    S = profiles + 1e-3
+    mass = S.sum(axis=0) / 1e6
+    W = fit_spots(Y, S / S.sum(axis=0, keepdims=True), n_iter=n_iter, tol=tol)
+    W = W / mass
+    return W / W.sum(axis=1, keepdims=True)
 
 
 def deconvolve_spots(spots: Spots, reference: pd.DataFrame, immune: list[str] | None = None,
@@ -178,9 +203,7 @@ def deconvolve_spots(spots: Spots, reference: pd.DataFrame, immune: list[str] | 
                          "as the spots?")
     counts = neighbours_sum(spots.counts, spots.positions, neighbours)
     Y = counts[[gene_idx[g] for g in genes]].toarray().astype(float)
-    P = ref.loc[genes].to_numpy(dtype=float) + 1e-3
-    P = P / P.sum(axis=0, keepdims=True)
-    W = fit_spots(Y, P)
+    W = fit_rna_shares(Y, ref.loc[genes].to_numpy(dtype=float))
     c = np.ones(ref.shape[1]) if content is None else content.reindex(ref.columns).fillna(1.0).to_numpy()
     cells = W / c
     cells = cells / cells.sum(axis=1, keepdims=True)
