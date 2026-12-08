@@ -7,11 +7,15 @@ Three estimates are combined:
 * a robust fit against 28 sorted-cell profiles restricted to markers that are stable between donors;
 * gradient-boosted regressors trained on simulated single-cell mixtures; new libraries are standardised with
   frozen bulk RNA-seq statistics.
+
+With cohort=True (batch mode) the platform correction and the standardisation come from the libraries passed in
+instead of the frozen statistics, and the simulated mixtures are aligned to the cohort's marker covariance (CORAL).
 """
 from __future__ import annotations
 
 import numpy as np
 import pandas as pd
+from scipy.linalg import fractional_matrix_power
 from scipy.optimize import nnls
 from sklearn.ensemble import HistGradientBoostingRegressor
 
@@ -65,14 +69,15 @@ def _major_shares(W: np.ndarray, types: list[str]) -> np.ndarray:
     return np.where(total > 0, agg / np.where(total > 0, total, 1.0), 1.0 / agg.shape[1])
 
 
-def neutrophil_share(cpm: pd.DataFrame, e: Engine) -> np.ndarray:
+def neutrophil_share(cpm: pd.DataFrame, e: Engine, cohort: bool = False) -> np.ndarray:
     keep = [i for i, g in enumerate(e.coarse_genes) if g in cpm.index]
     genes = [e.coarse_genes[i] for i in keep]
     Y = cpm.loc[genes].fillna(0.0).to_numpy(dtype=float)
     hybrid = e.coarse_hybrid[keep]
     implied = hybrid @ (WHOLE_BLOOD / WHOLE_BLOOD.sum())
+    bulk_mean = cpm.loc[genes].mean(axis=1).to_numpy(dtype=float) if cohort else e.coarse_bulk_mean[keep]
     with np.errstate(divide="ignore", invalid="ignore"):
-        factor = e.coarse_bulk_mean[keep] / np.where(implied > 1e-9, implied, np.nan)
+        factor = bulk_mean / np.where(implied > 1e-9, implied, np.nan)
     factor = np.clip(np.where(np.isfinite(factor), factor, 1.0), 0.1, 10.0)
     corrected = _major_shares(_fit_each(Y, hybrid * factor[:, None]), e.coarse_types)
     sorted_only = _major_shares(_fit_each(Y, e.coarse_sorted[keep]), e.coarse_types)
@@ -93,8 +98,17 @@ def _log_z(X):
     return (L - L.mean(axis=0)) / (L.std(axis=0) + 1e-9)
 
 
-def _train_boosters(e: Engine, idx: list[int]) -> list:
-    Z = _log_z(e.sup_train_x[:, idx])
+def _coral(source, target, eps=1e-3):
+    """Recolour standardised source features to the covariance of the standardised target features."""
+    d = source.shape[1]
+    cs = np.cov(source, rowvar=False) + eps * np.eye(d)
+    ct = np.cov(target, rowvar=False) + eps * np.eye(d)
+    return source @ fractional_matrix_power(cs, -0.5).real @ fractional_matrix_power(ct, 0.5).real
+
+
+def _train_boosters(e: Engine, idx: list[int], Z: np.ndarray | None = None) -> list:
+    if Z is None:
+        Z = _log_z(e.sup_train_x[:, idx])
     models = []
     for j in range(e.sup_train_y.shape[1]):
         y = e.sup_train_y[:, j]
@@ -107,19 +121,27 @@ def _train_boosters(e: Engine, idx: list[int]) -> list:
     return models
 
 
-def subsets(cpm: pd.DataFrame, e: Engine) -> pd.DataFrame:
+def subsets(cpm: pd.DataFrame, e: Engine, cohort: bool = False) -> pd.DataFrame:
     """Sixteen mononuclear subsets as fractions of mononuclear cells.
 
-    The regressors are trained on the markers the input measures, once per distinct marker set.
+    The regressors are trained on the markers the input measures, once per distinct marker set. In cohort mode they
+    are retrained for every call, on mixtures aligned to the cohort.
     """
-    idx = [i for i, g in enumerate(e.sup_genes) if g in cpm.index and np.isfinite(e.sup_mu[i])]
-    key = tuple(e.sup_genes[i] for i in idx)
-    if key not in _boosters:
-        _boosters[key] = _train_boosters(e, idx)
-    X = cpm.reindex(list(key)).fillna(0.0).to_numpy(dtype=float).T
-    Z = (np.log1p(np.clip(X, 0, None)) - e.sup_mu[idx]) / (e.sup_sd[idx] + 1e-9)
+    if cohort:
+        idx = [i for i, g in enumerate(e.sup_genes) if g in cpm.index]
+        X = cpm.reindex([e.sup_genes[i] for i in idx]).fillna(0.0).to_numpy(dtype=float).T
+        Z = _log_z(X)
+        models = _train_boosters(e, idx, _coral(_log_z(e.sup_train_x[:, idx]), Z))
+    else:
+        idx = [i for i, g in enumerate(e.sup_genes) if g in cpm.index and np.isfinite(e.sup_mu[i])]
+        key = tuple(e.sup_genes[i] for i in idx)
+        if key not in _boosters:
+            _boosters[key] = _train_boosters(e, idx)
+        models = _boosters[key]
+        X = cpm.reindex(list(key)).fillna(0.0).to_numpy(dtype=float).T
+        Z = (np.log1p(np.clip(X, 0, None)) - e.sup_mu[idx]) / (e.sup_sd[idx] + 1e-9)
     P = np.zeros((X.shape[0], len(e.sup_types)))
-    for j, m in enumerate(_boosters[key]):
+    for j, m in enumerate(models):
         if m is not None:
             P[:, j] = m.predict(Z)
     P /= np.clip(P.sum(axis=1, keepdims=True), 1e-12, None)
@@ -127,12 +149,12 @@ def subsets(cpm: pd.DataFrame, e: Engine) -> pd.DataFrame:
     return out[[s for s in SUBSETS if s in out.columns]]
 
 
-def predict(cpm: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+def predict(cpm: pd.DataFrame, cohort: bool = False) -> tuple[pd.DataFrame, pd.DataFrame]:
     """(lineages, subsets): lineages are fractions of all leukocytes; subsets are fractions of mononuclear cells."""
     e = engine()
-    neut = np.clip(neutrophil_share(cpm, e), 0.0, 1.0)
+    neut = np.clip(neutrophil_share(cpm, e, cohort), 0.0, 1.0)
     markers = marker_lineages(cpm, e)
-    fine = subsets(cpm, e)
+    fine = subsets(cpm, e, cohort)
     mono = pd.DataFrame(index=cpm.columns)
     for p in LINEAGES:
         from_subsets = fine[[s for s in SUBSET_LINEAGE[p] if s in fine.columns]].sum(axis=1)

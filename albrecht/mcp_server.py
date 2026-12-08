@@ -8,6 +8,7 @@ from mcp.server.mcpserver import MCPServer
 from . import tools
 
 Units = Literal["auto", "counts", "cpm"]
+Mode = Literal["single", "batch"]
 
 server = MCPServer(
     name="albrecht",
@@ -18,8 +19,9 @@ server = MCPServer(
 
 
 @server.tool(description=tools.TOOLS[0]["description"])
-def deconvolve(path: str, units: Units = "auto", output_dir: str | None = None) -> dict[str, Any]:
-    return tools.run_deconvolution(path, units, output_dir)
+def deconvolve(path: str, units: Units = "auto", output_dir: str | None = None,
+               mode: Mode = "single") -> dict[str, Any]:
+    return tools.run_deconvolution(path, units, output_dir, mode)
 
 
 @server.tool(description=tools.TOOLS[1]["description"])

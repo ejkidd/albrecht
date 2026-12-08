@@ -7,14 +7,14 @@ import sys
 from pathlib import Path
 
 from . import __version__, agent, tools
-from .core import deconvolve
+from .core import MODES, deconvolve
 from .io import UNITS, read_expression, to_cpm
 
 
 def _run(args) -> int:
     cpm, units = to_cpm(read_expression(args.input), args.units)
     print(f"{cpm.shape[1]} libraries, {cpm.shape[0]} genes, read as {units}", file=sys.stderr)
-    result = deconvolve(cpm)
+    result = deconvolve(cpm, args.mode)
     if args.output is None:
         result.tables()[args.table].to_csv(sys.stdout, float_format="%.6g")
         return 0
@@ -57,6 +57,9 @@ def parser() -> argparse.ArgumentParser:
     r.add_argument("input", help="CSV or TSV, genes as rows (HGNC symbols), libraries as columns")
     r.add_argument("-o", "--output", help="folder for leukocytes.csv, lineages.csv, subsets.csv, genes_filled.csv")
     r.add_argument("--units", choices=UNITS, default="auto", help="raw counts, CPM, or detect (default)")
+    r.add_argument("--mode", choices=MODES, default="single",
+                   help="single: each library on its own (default). batch: the file is one cohort of at least 10 "
+                        "libraries processed together; neutrophils, lymphocytes and monocytes use the batch model")
     r.add_argument("--table", choices=("leukocytes", "lineages", "subsets"), default="leukocytes",
                    help="table to print when no output folder is given")
     r.set_defaults(func=_run)

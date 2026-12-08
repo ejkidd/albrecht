@@ -11,7 +11,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from .core import deconvolve
+from .core import MODES, deconvolve
 from .io import UNITS, read_expression, to_cpm
 from .model import engine, heads
 
@@ -31,8 +31,10 @@ LIMITATIONS = [
     "trained on.",
     "Eosinophil and basophil levels sit near the training mean; their variation between samples is more "
     "informative than their absolute level.",
-    "Each library is estimated from its own expression only, so results do not depend on which other libraries "
-    "are in the file.",
+    "In single mode (the default) each library is estimated from its own expression only, so results do not "
+    "depend on which other libraries are in the file. Batch mode treats the file as one cohort of at least 10 "
+    "libraries processed together; it changes only Neutrophils, Lymphocytes and Monocytes in the leukocytes table, "
+    "and its results do depend on the other libraries in the file.",
     "Genes the input lacks are filled with reference values; genes_filled reports how many per library.",
 ]
 
@@ -53,10 +55,12 @@ def _load(path: str, units: str) -> tuple[pd.DataFrame, str]:
     return to_cpm(read_expression(p), units)
 
 
-def run_deconvolution(path: str, units: str = "auto", output_dir: str | None = None) -> dict[str, Any]:
+def run_deconvolution(path: str, units: str = "auto", output_dir: str | None = None,
+                      mode: str = "single") -> dict[str, Any]:
     cpm, read_as = _load(path, units)
-    result = deconvolve(cpm)
+    result = deconvolve(cpm, mode)
     out: dict[str, Any] = {
+        "mode": result.mode,
         "libraries": int(cpm.shape[1]),
         "genes_in_input": int(cpm.shape[0]),
         "units_read_as": read_as,
@@ -109,6 +113,10 @@ def describe_model() -> dict[str, Any]:
         "input": "Genes x libraries table, HGNC gene symbols as row names; raw counts or CPM over all genes.",
         "tables": POPULATIONS,
         "leukocyte_populations": ["Neutrophils", "Lymphocytes", "Monocytes", *h.populations],
+        "modes": {"single": "Each library from its own expression (default).",
+                  "batch": "One cohort of at least 10 libraries processed together; Neutrophils, Lymphocytes and "
+                           "Monocytes from a model normalised within the cohort. Downloads about 210 MB of "
+                           "training data on first use."},
         "limitations": LIMITATIONS,
     }
 
@@ -129,6 +137,10 @@ TOOLS = [
                 "units": _UNITS_SCHEMA,
                 "output_dir": {"type": "string", "description": "Optional folder to write the full result "
                                                                 "tables to as CSV."},
+                "mode": {"type": "string", "enum": list(MODES),
+                         "description": "single (default): each library on its own. batch: the file is one cohort "
+                                        "of at least 10 libraries processed together; changes Neutrophils, "
+                                        "Lymphocytes and Monocytes only."},
             },
             "required": ["path"],
             "additionalProperties": False,

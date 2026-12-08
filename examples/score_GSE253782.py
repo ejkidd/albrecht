@@ -1,7 +1,9 @@
 """Score ALBRECHT against the flow-cytometry differentials of GEO GSE253782.
 
-    python examples/score_GSE253782.py
+    python examples/score_GSE253782.py              # single-sample mode
+    python examples/score_GSE253782.py batch        # batch mode
 """
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -14,7 +16,8 @@ POPULATIONS = ["Neutrophils", "Lymphocytes", "Monocytes"]
 
 counts = albrecht.read_expression(HERE / "GSE253782_counts.csv.gz")
 cpm, _ = albrecht.to_cpm(counts)
-estimates = albrecht.deconvolve(cpm).leukocytes
+mode = sys.argv[1] if len(sys.argv) > 1 else "single"
+estimates = albrecht.deconvolve(cpm, mode).leukocytes
 flow = pd.read_csv(HERE / "GSE253782_flow_fractions.csv", index_col=0)
 
 rows = []

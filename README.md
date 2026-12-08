@@ -1,7 +1,7 @@
 # ALBRECHT
 
 ALBRECHT estimates the leukocyte composition of whole-blood bulk RNA-seq: neutrophils, lymphocytes, monocytes,
-eosinophils, basophils and their main subsets, as fractions of all leukocytes. Each sample is estimated from its own
+eosinophils, basophils and their main subsets, as fractions of all leukocytes. By default each sample is estimated from its own
 expression, so a result does not change with the other samples in the file, and a single library works as well as a
 cohort.
 
@@ -71,6 +71,50 @@ result.genes_filled
 
 `deconvolve` takes a pandas DataFrame of linear CPM (genes x samples) and returns the three tables above as
 DataFrames.
+
+## Batch mode
+
+When the libraries in a file were sequenced and processed together as one cohort (at least 10 of them), batch mode
+can rank samples within that cohort more closely:
+
+```bash
+albrecht run counts.csv --mode batch -o results/
+```
+
+```python
+result = albrecht.deconvolve(cpm, mode="batch")
+```
+
+Batch mode changes only the Neutrophils, Lymphocytes and Monocytes columns of the leukocytes table. Every other
+column, and the lineages and subsets tables, are the single-sample estimates. Unlike single-sample mode, its results
+depend on which libraries are in the file: every gene is normalised within the cohort, and a ridge model is refitted
+on the training cohorts each time it runs. The cohort's mean level is taken from the lineage engine run on the same
+cohort; batch mode adds the variation between libraries around that level. On a desktop it took 25 s for 77
+libraries and 36 s for 493.
+
+The training data (about 210 MB) is not part of the package. On first use it is downloaded from this repository's
+release page and checked against its SHA-256. Set `ALBRECHT_CACHE` to choose where it is kept (default
+`~/.cache/albrecht`), or `ALBRECHT_BATCH_DATA` to the path of a copy you already have.
+
+Held-out cohorts (neither was used in training), Pearson r with measured counts and mean absolute error:
+
+| Cohort | Population | n | Single r | Single MAE | Batch r | Batch MAE |
+| --- | --- | --- | --- | --- | --- | --- |
+| GSE124400 (SRA SRP174638, recount3) | Neutrophils | 430 | 0.833 | 0.085 | 0.875 | 0.050 |
+| GSE124400 (SRA SRP174638, recount3) | Lymphocytes | 430 | 0.821 | 0.068 | 0.861 | 0.053 |
+| GSE253782 (example data) | Neutrophils | 73 | 0.884 | 0.055 | 0.881 | 0.136 |
+| GSE253782 (example data) | Lymphocytes | 73 | 0.908 | 0.040 | 0.906 | 0.144 |
+| GSE253782 (example data) | Monocytes | 73 | 0.859 | 0.011 | 0.856 | 0.029 |
+
+In GSE253782 (cardiac surgery before and after bypass) the batch estimates rank samples as well as single-sample
+mode but sit at a lower neutrophil level, because the cohort level comes from the lineage engine. Use batch mode for
+the ranking within a cohort; for absolute fractions in an acute-illness cohort, compare with single-sample mode.
+`python examples/score_GSE253782.py batch` reproduces the GSE253782 rows.
+
+Batch-mode training cohorts, all public: GEO GSE279552 (Sound Life cohort, Allen Institute for Immunology; blood
+counts from the Allen Institute for Immunology's Sound Life data release), GEO GSE158699 (COPDGene), GEO GSE115823,
+SRA SRP429744, and GEO GSE324136 (ECLIPSE, Affymetrix whole blood, used for the monocyte model only). Please cite
+these sources along with ALBRECHT when you use batch mode.
 
 ## Use with an AI assistant (MCP)
 
@@ -147,6 +191,7 @@ subsets.
 - The leukocyte table estimates each population separately, so its rows need not sum to 1.
 - A subset near zero can come out slightly negative (a few thousandths).
 - Subset results are reproducible to the last digit with scikit-learn 1.7, which the package requires.
+- Batch mode needs at least 10 libraries from one cohort, and its results change if libraries are added or removed.
 
 ## Development
 
