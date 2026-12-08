@@ -1,5 +1,5 @@
 {
- "description": "Error of ALBRECHT estimates against measured composition in held-out cohorts: differential counts (SRP174638, GSE324265, GSE253782, ERP116722) and whole-blood mass cytometry (COMBAT, Zenodo 6120249, 127 libraries, mostly COVID-19 and sepsis; CyTOF 'Myeloid' taken as monocytes, B lineage as B cells plus plasmablasts). residual_sd is the root mean square error pooled over cohorts (weighted by libraries), so it includes the offset between cohorts; a new cohort's offset is not known in advance. Populations calibrated on COMBAT alone rest on one cohort of mostly acutely ill patients. Subsets are calibrated against marker gates within the COMBAT major cell types (albrecht-scripts/combat_cytof_gate.R): CD4_T, CD8_T, gdT, B_naive, B_memory and CD16_mono from v2; Treg, MAIT, CD8_naive, CD8_memory, NK_bright and NK_dim from v3. CD4_naive, CD4_memory, CD14_mono, Int_mono and cDC gates did not give plausible frequencies, so those stay uncalibrated (stability interval only).",
+ "description": "Error of ALBRECHT estimates against measured composition in held-out cohorts: differential counts (SRP174638, GSE324265, GSE253782, ERP116722) and whole-blood mass cytometry (COMBAT, Zenodo 6120249, 127 libraries, mostly COVID-19 and sepsis; CyTOF 'Myeloid' taken as monocytes, B lineage as B cells plus plasmablasts). residual_sd is the root mean square error pooled over cohorts (weighted by libraries), so it includes the offset between cohorts; a new cohort's offset is not known in advance. Populations calibrated on COMBAT alone rest on one cohort of mostly acutely ill patients. Subsets are calibrated against marker gates within the COMBAT major cell types (albrecht-scripts/combat_cytof_gate.R): CD4_T, CD8_T, gdT, B_naive, B_memory and CD16_mono from v2; Treg, MAIT, CD8_naive, CD8_memory, NK_bright and NK_dim from v3; CD4_naive, CD4_memory, CD14_mono and Int_mono from v4. The cDC gate did not give plausible frequencies, so cDC stays uncalibrated (stability interval only).",
  "units": "fraction of leukocytes",
  "residual_sd": {
   "Neutrophils": 0.0956,
@@ -27,7 +27,11 @@
   "CD8_naive": 0.0052,
   "CD8_memory": 0.0215,
   "NK_bright": 0.0015,
-  "NK_dim": 0.0136
+  "NK_dim": 0.0136,
+  "CD4_naive": 0.0279,
+  "CD4_memory": 0.0335,
+  "CD14_mono": 0.026,
+  "Int_mono": 0.0039
  },
  "cohorts": {
   "Neutrophils": [
@@ -337,6 +341,46 @@
     "bias": 0.0106,
     "residual_sd": 0.0085,
     "r": 0.87
+   }
+  ],
+  "CD4_naive": [
+   {
+    "cohort": "COMBAT",
+    "n": 127,
+    "rmse": 0.0279,
+    "bias": 0.0218,
+    "residual_sd": 0.0175,
+    "r": 0.852
+   }
+  ],
+  "CD4_memory": [
+   {
+    "cohort": "COMBAT",
+    "n": 127,
+    "rmse": 0.0335,
+    "bias": -0.0059,
+    "residual_sd": 0.0331,
+    "r": 0.792
+   }
+  ],
+  "CD14_mono": [
+   {
+    "cohort": "COMBAT",
+    "n": 127,
+    "rmse": 0.026,
+    "bias": 0.023,
+    "residual_sd": 0.0121,
+    "r": 0.713
+   }
+  ],
+  "Int_mono": [
+   {
+    "cohort": "COMBAT",
+    "n": 127,
+    "rmse": 0.0039,
+    "bias": 0.0036,
+    "residual_sd": 0.0015,
+    "r": 0.345
    }
   ]
  }

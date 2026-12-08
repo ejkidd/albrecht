@@ -12,12 +12,12 @@ The interval is the estimate plus or minus z standard deviations, clipped to [0,
 
 For populations with a measured held-out error (``data/calibration.json``: neutrophils, lymphocytes and monocytes
 from differential counts in four cohorts plus COMBAT mass cytometry; eosinophils, basophils, T, NK and B cells,
-pDC, plasma cells, twelve T, NK, B and monocyte subsets as fractions of leukocytes (docs/validation-experimental.md)
+pDC, plasma cells, sixteen T, NK, B and monocyte subsets as fractions of leukocytes (docs/validation-experimental.md)
 and the Neutrophil, B, NK and Mono lineages from COMBAT), that error is added, which makes these
 *prediction* intervals: where the measured value is likely to fall. Most of that error is an offset shared by a
 whole cohort, so libraries from one study tend to sit on the same side of the truth.
 
-Every other population (naive and memory CD4, CD14 and intermediate monocytes, cDC, the CD4T and CD8T lineages, and the whole subsets
+Every other population (cDC, the CD4T and CD8T lineages, and the whole subsets
 table, whose shares are within each parent population) has a
 *stability* interval: how much the estimate moves with sampling and with the marker panel. It leaves out the
 model's error against measured composition, which is usually larger, because no held-out error is available for

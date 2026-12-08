@@ -118,8 +118,10 @@ The subsets were gated within the COMBAT major cell types (`combat_cytof_gate.R`
 spike and are floored at 0.75 arcsinh. Each gate was checked against expected blood frequencies before use. v2
 gave CD4 T, CD8 T, gamma-delta T, B and CD16-monocyte gates. v3 gave Treg (CD25+ CD127lo, 4% of CD4), naive and
 memory CD8 (CD45RA and CD27), and CD56-bright NK (CD16lo, CD56 above the 90th centile of CD16+ NK; 9% of NK). MAIT
-(Va7.2+ CD161+) is 0.7% of T cells, low but expected in COVID-19 and sepsis. Naive and memory CD4 (5% naive), CD14
-and intermediate monocytes, and cDC did not give plausible gates and keep stability intervals. As fractions of
+(Va7.2+ CD161+) is 0.7% of T cells, low but expected in COVID-19 and sepsis. v4 gave naive and memory CD4 (CD45RA
+cut between zeros and positives, CD27; 19% naive, low but expected in these patients) and CD14 and intermediate
+monocytes (92% and 2% of monocytes). cDC (1.1% of leukocytes, against an expected 0.1–0.5%) did not give a plausible
+gate and keeps a stability interval. As fractions of
 leukocytes:
 
 | Population | Measured mean | RMSE | Bias | r |
@@ -135,6 +137,10 @@ leukocytes:
 | Memory CD8 T (CD45RA−) | 0.0222 | 0.0215 | -0.0105 | 0.81 |
 | CD56-bright NK | 0.0014 | 0.0015 | -0.0001 | 0.52 |
 | CD56-dim NK | 0.0137 | 0.0136 | +0.0106 | 0.87 |
+| Naive CD4 T (CD45RA+ CD27+) | 0.0128 | 0.0279 | +0.0218 | 0.85 |
+| Memory CD4 T | 0.0491 | 0.0335 | -0.0059 | 0.79 |
+| CD14 monocytes | 0.0239 | 0.0260 | +0.0230 | 0.71 |
+| Intermediate monocytes (CD14+ CD16+) | 0.0008 | 0.0039 | +0.0036 | 0.35 |
 | CD16 monocytes (CD14− CD16+) | 0.0020 | 0.0075 | +0.0061 | 0.42 |
 
 These errors feed the prediction intervals for the same names in the leukocytes table. The subsets table, whose
