@@ -1,4 +1,4 @@
-# Checks of the experimental modules on public data
+# Checks on public data
 
 Run on 2026-12-08 with the data named below. Nothing here comes from the data the whole-blood models were trained on.
 
@@ -11,23 +11,41 @@ Run on 2026-12-08 with the data named below. Nothing here comes from the data th
 - Truth: the authors' own spot annotations (the `Visium` sheet of the same workbook), which ALBRECHT never sees.
 - Leukocytes = B, CD4+ T, CD8+ T, IRF7+ DCs, LAMP3+ DCs, macrophages 1 and 2, mast cells.
 
-| Annotated region | Spots | Mean leukocyte fraction |
+| Annotated region | Spots | Mean leukocyte share of RNA |
 | --- | ---: | ---: |
-| immune | 263 | 0.653 |
-| stromal/endothelial/immune | 594 | 0.436 |
-| stromal | 555 | 0.429 |
-| myoepithelial/stromal/immune | 110 | 0.370 |
-| stromal/endothelial | 1005 | 0.291 |
-| mixed | 438 | 0.281 |
-| mixed/invasive | 369 | 0.240 |
-| DCIS #1 | 344 | 0.156 |
-| DCIS #2 | 210 | 0.151 |
-| invasive | 599 | 0.095 |
+| immune | 263 | 0.551 |
+| stromal/endothelial/immune | 594 | 0.279 |
+| stromal | 555 | 0.245 |
+| myoepithelial/stromal/immune | 110 | 0.234 |
+| adipocytes | 505 | 0.226 |
+| mixed | 438 | 0.174 |
+| stromal/endothelial | 1005 | 0.151 |
+| mixed/invasive | 369 | 0.125 |
+| DCIS #2 | 210 | 0.111 |
+| DCIS #1 | 344 | 0.088 |
+| invasive | 599 | 0.046 |
 
-Leukocyte fraction separates spots annotated `immune` from tumour spots (invasive, DCIS) with ROC AUC 0.994
-(0.986 with `--neighbours 1`). Adipocyte spots read 0.43: the scFFPE reference has no adipocytes and these spots
-have few UMIs (median about 145 marker UMIs), so the fit has nothing better to give them. A reference must cover
-the tissue's cell types.
+Leukocyte share separates spots annotated `immune` from tumour spots (invasive, DCIS) with ROC AUC 0.995.
+Adipocyte spots read 0.23: the scFFPE reference has no adipocytes and these spots have few UMIs, so a reference must
+cover the tissue's cell types. (An earlier version, before shares were corrected for each type's marker mass, gave
+AUC 0.994 but read invasive tumour at 0.095.)
+
+## Bulk tissue: Tabula Sapiens, donors held out
+
+References were built from per-donor, per-cell-type pseudobulks of Tabula Sapiens (CC BY 4.0) with types collapsed
+by `tissue.COARSE_RULES`. Each donor in turn was left out of the reference, its cells were summed into one bulk
+library, and the fit was compared with that donor's share of reads per type.
+
+| Organ | Donors | Cell types | Mean absolute error, RNA share |
+| --- | ---: | ---: | ---: |
+| spleen | 6 | 9 | 0.019 |
+| lung | 4 | 15 | 0.021 |
+| liver | 4 | 13 | 0.046 |
+
+Cell shares (`--cells`, dividing by UMIs per cell) were less accurate, 7 to 10 points, because mRNA per cell
+estimated from single-cell data varies between donors. Neutrophils, which carry little RNA, were missed in all
+three organs. Kidney was not shipped: its pseudobulk has one donor and a single epithelial label. Pseudobulk mixtures
+share the reference's technology, so error on real bulk RNA-seq will be larger.
 
 ## miRNA: miR-Blood (GEO GSE225872)
 
@@ -43,3 +61,28 @@ libraries), and leukocyte fractions only with `--fractions`.
 No ground truth exists for communication in blood. On the bundled example, the top-ranked pairs are neutrophil
 CXCL8 to CXCR1/CXCR2 and SELPLG-SELL, which matches what neutrophils express; pairs built on mitochondrial rRNA
 reads (humanin) are excluded.
+
+## Whole-blood estimates against mass cytometry: COMBAT
+
+COMBAT (Zenodo 6120249, CC BY 4.0) measured whole-blood composition by mass cytometry and sequenced whole-blood
+RNA from the same draws: 127 matched libraries from 8 healthy volunteers and patients with COVID-19 (mild to
+critical) or sepsis. Raw counts were read with `albrecht.load` (Ensembl IDs) and compared with CyTOF frequencies
+among classified leukocytes.
+
+| Population | Measured mean | RMSE | Bias | r |
+| --- | ---: | ---: | ---: | ---: |
+| Neutrophils | 0.813 | 0.069 | -0.020 | 0.90 |
+| Lymphocytes | 0.131 | 0.053 | +0.008 | 0.90 |
+| Monocytes (CyTOF myeloid) | 0.046 | 0.021 | -0.002 | 0.76 |
+| Eosinophils | 0.008 | 0.010 | +0.005 | 0.81 |
+| Basophils | 0.002 | 0.002 | +0.001 | 0.76 |
+| T cells | 0.102 | 0.051 | +0.009 | 0.86 |
+| NK cells | 0.015 | 0.014 | +0.012 | 0.89 |
+| B cells | 0.010 | 0.006 | +0.003 | 0.85 |
+| pDC | 0.0005 | 0.0006 | -0.0002 | 0.74 |
+| Plasma cells (plasmablasts) | 0.004 | 0.008 | -0.004 | 0.78 |
+| Lineage B (B + plasmablasts) | 0.014 | 0.046 | +0.043 | 0.64 |
+
+These errors feed the prediction intervals. The lineage B estimate runs about 4 points high in this cohort, where
+B cells are rare. PBMC flow cytometry in COMBAT (frozen cells, monocyte subsets) did not agree with the monocyte
+subset estimates (r near 0); freezing and PBMC isolation change monocyte subsets, so this was not used.

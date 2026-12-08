@@ -90,9 +90,9 @@ def run_deconvolution(path: str, units: str = "auto", output_dir: str | None = N
     if bounds is not None:
         out["intervals"] = {"level": bounds.level,
                             "prediction_intervals_for": sorted(bounds.calibrated),
-                            "meaning": "Neutrophils, Lymphocytes and Monocytes (leukocytes table) include the error "
-                                       "measured against differential counts in held-out cohorts, mostly a "
-                                       "cohort-level offset. Every other population's SD is stability under "
+                            "meaning": "Populations listed in prediction_intervals_for include the error measured "
+                                       "against differential counts or mass cytometry in held-out cohorts, mostly "
+                                       "a cohort-level offset. Every other population's SD is stability under "
                                        "resampling of reads and marker genes only and leaves out model error."}
         if output_dir:
             d = Path(output_dir).expanduser()

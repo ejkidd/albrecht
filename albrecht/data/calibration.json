@@ -1,10 +1,21 @@
 {
- "description": "Error of the leukocytes table against measured differential counts in held-out cohorts. residual_sd is the root mean square error pooled over cohorts (weighted by libraries), so it includes the offset between cohorts, which is most of the error; a new cohort's offset is not known in advance.",
+ "description": "Error of ALBRECHT estimates against measured composition in held-out cohorts: differential counts (SRP174638, GSE324265, GSE253782, ERP116722) and whole-blood mass cytometry (COMBAT, Zenodo 6120249, 127 libraries, mostly COVID-19 and sepsis; CyTOF 'Myeloid' taken as monocytes, B lineage as B cells plus plasmablasts). residual_sd is the root mean square error pooled over cohorts (weighted by libraries), so it includes the offset between cohorts; a new cohort's offset is not known in advance. Populations calibrated on COMBAT alone rest on one cohort of mostly acutely ill patients.",
  "units": "fraction of leukocytes",
  "residual_sd": {
-  "Neutrophils": 0.0999,
-  "Lymphocytes": 0.0844,
-  "Monocytes": 0.0268
+  "Neutrophils": 0.0956,
+  "Lymphocytes": 0.0794,
+  "Monocytes": 0.0239,
+  "Eosinophils": 0.0101,
+  "Basophils": 0.0022,
+  "T_cells": 0.0514,
+  "NK_cells": 0.0144,
+  "B_cells": 0.0064,
+  "pDC": 0.0006,
+  "Plasma_cells": 0.0078,
+  "Neutrophil": 0.0973,
+  "B": 0.0464,
+  "NK": 0.0168,
+  "Mono": 0.0225
  },
  "cohorts": {
   "Neutrophils": [
@@ -35,6 +46,13 @@
     "rmse": 0.138,
     "bias": 0.082,
     "residual_sd": 0.112
+   },
+   {
+    "cohort": "COMBAT",
+    "n": 127,
+    "rmse": 0.069,
+    "bias": -0.0198,
+    "residual_sd": 0.0664
    }
   ],
   "Lymphocytes": [
@@ -58,6 +76,13 @@
     "rmse": 0.139,
     "bias": -0.095,
     "residual_sd": 0.103
+   },
+   {
+    "cohort": "COMBAT",
+    "n": 127,
+    "rmse": 0.0529,
+    "bias": 0.008,
+    "residual_sd": 0.0525
    }
   ],
   "Monocytes": [
@@ -74,6 +99,112 @@
     "rmse": 0.04,
     "bias": -0.023,
     "residual_sd": 0.033
+   },
+   {
+    "cohort": "COMBAT",
+    "n": 127,
+    "rmse": 0.0209,
+    "bias": -0.0019,
+    "residual_sd": 0.0209
+   }
+  ],
+  "Eosinophils": [
+   {
+    "cohort": "COMBAT",
+    "n": 127,
+    "rmse": 0.0101,
+    "bias": 0.005,
+    "residual_sd": 0.0088
+   }
+  ],
+  "Basophils": [
+   {
+    "cohort": "COMBAT",
+    "n": 127,
+    "rmse": 0.0022,
+    "bias": 0.0008,
+    "residual_sd": 0.0021
+   }
+  ],
+  "T_cells": [
+   {
+    "cohort": "COMBAT",
+    "n": 127,
+    "rmse": 0.0514,
+    "bias": 0.0086,
+    "residual_sd": 0.0508
+   }
+  ],
+  "NK_cells": [
+   {
+    "cohort": "COMBAT",
+    "n": 127,
+    "rmse": 0.0144,
+    "bias": 0.0119,
+    "residual_sd": 0.0081
+   }
+  ],
+  "B_cells": [
+   {
+    "cohort": "COMBAT",
+    "n": 127,
+    "rmse": 0.0064,
+    "bias": 0.0031,
+    "residual_sd": 0.0056
+   }
+  ],
+  "pDC": [
+   {
+    "cohort": "COMBAT",
+    "n": 127,
+    "rmse": 0.0006,
+    "bias": -0.0002,
+    "residual_sd": 0.0006
+   }
+  ],
+  "Plasma_cells": [
+   {
+    "cohort": "COMBAT",
+    "n": 127,
+    "rmse": 0.0078,
+    "bias": -0.0037,
+    "residual_sd": 0.0068
+   }
+  ],
+  "Neutrophil": [
+   {
+    "cohort": "COMBAT",
+    "n": 127,
+    "rmse": 0.0973,
+    "bias": -0.0472,
+    "residual_sd": 0.0854
+   }
+  ],
+  "B": [
+   {
+    "cohort": "COMBAT",
+    "n": 127,
+    "rmse": 0.0464,
+    "bias": 0.0385,
+    "residual_sd": 0.0261
+   }
+  ],
+  "NK": [
+   {
+    "cohort": "COMBAT",
+    "n": 127,
+    "rmse": 0.0168,
+    "bias": 0.0109,
+    "residual_sd": 0.0129
+   }
+  ],
+  "Mono": [
+   {
+    "cohort": "COMBAT",
+    "n": 127,
+    "rmse": 0.0225,
+    "bias": -0.0044,
+    "residual_sd": 0.0222
    }
   ]
  }

@@ -10,14 +10,16 @@ Two sources are resampled separately and their variances added:
 
 The interval is the estimate plus or minus z standard deviations, clipped to [0, 1].
 
-For Neutrophils, Lymphocytes and Monocytes in the leukocytes table, the error measured against differential counts
-in four held-out cohorts (``data/calibration.json``) is added, which makes these *prediction* intervals: where
-the measured count is likely to fall. Most of that error is an offset shared by a whole cohort, so libraries from
-one study tend to sit on the same side of the truth.
+For populations with a measured held-out error (``data/calibration.json``: neutrophils, lymphocytes and monocytes
+from differential counts in four cohorts plus COMBAT mass cytometry; eosinophils, basophils, T, NK and B cells,
+pDC, plasma cells and the Neutrophil, B, NK and Mono lineages from COMBAT), that error is added, which makes these
+*prediction* intervals: where the measured value is likely to fall. Most of that error is an offset shared by a
+whole cohort, so libraries from one study tend to sit on the same side of the truth.
 
-Every other population has a *stability* interval: how much the estimate moves with sampling and with the marker
-panel. It leaves out the model's error against measured composition, which is usually larger, because no held-out
-error is available for them yet. The ``interval`` column of :meth:`Intervals.long` says which is which.
+Every other population (the T, B and monocyte subsets, CD4T and CD8T lineages, and the subsets table) has a
+*stability* interval: how much the estimate moves with sampling and with the marker panel. It leaves out the
+model's error against measured composition, which is usually larger, because no held-out error is available for
+them yet. The ``interval`` column of :meth:`Intervals.long` says which is which.
 
 The subset regressors keep their full marker set in every replicate: they are retrained for each distinct marker
 set, which would make resampling them slow.
