@@ -101,6 +101,9 @@ data; none has been validated against measured composition.
   reference that covers non-immune cells as well (`albrecht spatial-reference` builds one from labelled single-cell
   counts). `--neighbours 1` pools adjacent spots. On a public Visium breast cancer sample it separated immune from
   tumour regions with AUC 0.99.
+- `albrecht tissue`: cell composition of bulk RNA-seq from 20 organs (Tabula Sapiens references, CC BY 4.0, shipped
+  coarse and fine: `--organ lung` or `--organ lung_fine`). Output is the share of RNA per cell type; `--intervals`
+  adds each type's held-out-donor error, measured on pseudobulk mixtures (real bulk will be worse).
 - `albrecht mirna`: for whole-blood small RNA-seq, the share of miRNA signal from leukocytes, red cells, platelets
   and plasma (miR-Blood reference, GSE225872, shipped) and a myeloid:lymphoid index. Leukocyte fractions from miRNA
   proved unstable and need `--fractions`.

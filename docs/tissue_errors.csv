@@ -1,4 +1,31 @@
 tissue,cell_type,donors,cells,mean_rna_share,rmse
+blood,B cell,7,3873,0.07565,0.03264
+blood,NK cell,7,3032,0.02864,0.01785
+blood,T cell,8,10193,0.2494,0.03208
+blood,erythrocyte,7,11547,0.1568,0.07212
+blood,macrophage,5,1211,0.01055,0.2204
+blood,mast cell/basophil,1,32,5.512e-05,
+blood,monocyte,8,21572,0.2869,0.1407
+blood,neutrophil,8,32183,0.1552,0.03727
+blood,plasma cell,5,787,0.03645,0.006774
+blood_fine,B cell,7,3873,0.07384,0.03078
+blood_fine,"CD4-positive, alpha-beta T cell",7,4873,0.1801,0.04124
+blood_fine,"CD8-positive, alpha-beta T cell",8,4561,0.04962,0.02218
+blood_fine,basophil,1,32,5.368e-05,
+blood_fine,classical monocyte,8,10582,0.1512,0.1175
+blood_fine,erythrocyte,7,11547,0.1541,0.06656
+blood_fine,hematopoietic precursor cell,2,80,0.002844,0.01175
+blood_fine,intermediate monocyte,3,1016,0.01925,0.06168
+blood_fine,macrophage,5,1211,0.01039,0.2036
+blood_fine,mature NK T cell,2,168,0.003217,0.01202
+blood_fine,monocyte,6,9595,0.1053,0.1892
+blood_fine,"naive thymus-derived CD4-positive, alpha-beta T cell",3,462,0.004408,0.01709
+blood_fine,natural killer cell,7,3032,0.02778,0.01047
+blood_fine,neutrophil,8,32183,0.1526,0.02475
+blood_fine,non-classical monocyte,3,333,0.002505,0.01826
+blood_fine,plasma cell,5,787,0.03549,0.01013
+blood_fine,platelet,4,378,0.01796,0.00351
+blood_fine,regulatory T cell,1,32,3.87e-05,
 bone_marrow,B cell,6,1814,0.06212,0.01531
 bone_marrow,NK cell,5,1091,0.04724,0.02094
 bone_marrow,T cell,7,5985,0.1856,0.02045
@@ -237,6 +264,44 @@ mammary_fine,mast cell,1,35,7.731e-05,
 mammary_fine,plasma cell,2,293,0.005478,
 mammary_fine,progenitor cell of mammary luminal epithelium,1,1683,3.398e-05,
 mammary_fine,vascular associated smooth muscle cell,2,566,0.01323,
+muscle,B cell,1,41,0.0004565,0.002586
+muscle,NK cell,1,74,0.0003291,0.01105
+muscle,T cell,6,2203,0.04827,0.007604
+muscle,endothelial cell,6,7876,0.1803,0.03816
+muscle,epithelial cell,1,31,0.0003577,0.03474
+muscle,erythrocyte,1,89,0.000318,0.04471
+muscle,fast muscle cell,4,445,0.005085,0.00188
+muscle,granulocyte,1,94,0,
+muscle,macrophage,6,2729,0.0574,0.01094
+muscle,mesenchymal stem cell,6,23482,0.5027,0.1377
+muscle,neutrophil,2,147,0.0008716,0.001425
+muscle,skeletal muscle satellite stem cell,6,6152,0.1032,0.04802
+muscle,slow muscle cell,3,136,0.002414,0.002376
+muscle,stromal cell,6,2609,0.08223,0.08411
+muscle,tendon cell,4,396,0.01159,0.05056
+muscle_fine,B cell,1,41,0.0004565,0.003172
+muscle_fine,"CD4-positive, alpha-beta T cell",5,501,0.01104,0.01827
+muscle_fine,"CD8-positive, alpha-beta T cell",6,1417,0.02526,0.04219
+muscle_fine,T cell,1,89,0.0004284,0.001173
+muscle_fine,capillary endothelial cell,6,3292,0.078,0.03762
+muscle_fine,endothelial cell,5,3526,0.01679,0.0199
+muscle_fine,endothelial cell of artery,3,146,0.001565,0.01656
+muscle_fine,endothelial cell of lymphatic vessel,2,97,0.006581,0.002923
+muscle_fine,endothelial cell of vascular tree,3,723,0.07732,0.03418
+muscle_fine,epithelial cell,1,31,0.0003577,0.03283
+muscle_fine,erythrocyte,1,89,0.000318,0.04389
+muscle_fine,fast muscle cell,4,445,0.005085,0.00328
+muscle_fine,granulocyte,1,94,0,
+muscle_fine,macrophage,6,2729,0.0574,0.007515
+muscle_fine,mature NK T cell,1,78,0.001153,
+muscle_fine,mesenchymal stem cell,6,23482,0.5027,0.1574
+muscle_fine,natural killer cell,1,74,0.0003291,0.009319
+muscle_fine,neutrophil,2,147,0.0008716,0.0008601
+muscle_fine,pericyte,5,2389,0.07527,0.07879
+muscle_fine,skeletal muscle satellite stem cell,6,6152,0.1032,0.04911
+muscle_fine,slow muscle cell,3,136,0.002414,0.002578
+muscle_fine,smooth muscle cell,3,201,0.006828,0.02771
+muscle_fine,tendon cell,4,396,0.01159,0.04339
 pancreas,NK cell,1,47,2.345e-05,
 pancreas,T cell,1,638,0.000222,
 pancreas,endothelial cell,2,2318,0.1087,0.08628
@@ -345,6 +410,52 @@ skin_fine,plasma cell,1,66,0.001748,0.001743
 skin_fine,regulatory T cell,3,270,0.004777,0.003063
 skin_fine,sebocyte,1,68,0.05481,0.02787
 skin_fine,smooth muscle cell,3,489,0.0544,0.02417
+small_intestine,B cell,4,766,0.004364,0.01533
+small_intestine,BEST4+ enterocyte,5,880,0.008586,0.005968
+small_intestine,NK cell,3,182,0.001873,0.01513
+small_intestine,T cell,5,13388,0.09585,0.02567
+small_intestine,endothelial cell,3,227,0.00574,0.002216
+small_intestine,enterocyte of epithelium proper of duodenum,4,13488,0.2298,0.03704
+small_intestine,enterocyte of epithelium proper of ileum,3,6475,0.2104,0.0359
+small_intestine,enterocyte of epithelium proper of jejunum,1,405,0,
+small_intestine,enterocyte of epithelium proper of small intestine,2,1415,0.1381,
+small_intestine,enteroendocrine cell of small intestine,4,244,0.01055,0.003712
+small_intestine,enteroglial cell,2,131,0.001917,0.001821
+small_intestine,intestinal crypt stem cell of small intestine,4,566,0.03454,0.2458
+small_intestine,macrophage,2,329,0.01573,0.008856
+small_intestine,monocyte,1,46,0.0005746,0.00895
+small_intestine,neutrophil,1,35,0.0003884,0.001546
+small_intestine,paneth cell of epithelium of small intestine,5,1853,0.1519,0.1726
+small_intestine,plasma cell,3,814,0.07086,0.02309
+small_intestine,stromal cell,5,517,0.01546,0.003191
+small_intestine_fine,B cell,4,766,0.004364,0.006687
+small_intestine_fine,BEST4+ enterocyte,5,880,0.008586,0.005138
+small_intestine_fine,"CD4-positive, alpha-beta T cell",4,5152,0.008589,0.01887
+small_intestine_fine,"CD8-positive, alpha-beta T cell",3,3453,0.02386,0.03337
+small_intestine_fine,"activated CD4-positive, alpha-beta T cell",2,532,0.007556,0.01311
+small_intestine_fine,"activated CD8-positive, alpha-beta T cell",4,1138,0.009937,0.05203
+small_intestine_fine,endothelial cell of arteriole,1,92,0.00283,0.00107
+small_intestine_fine,endothelial cell of lymphatic vessel,1,33,0.0005836,0.0002762
+small_intestine_fine,enterocyte of epithelium proper of duodenum,4,13488,0.2298,0.05233
+small_intestine_fine,enterocyte of epithelium proper of ileum,3,6475,0.2104,0.03976
+small_intestine_fine,enterocyte of epithelium proper of jejunum,1,405,0,
+small_intestine_fine,enterocyte of epithelium proper of small intestine,2,1415,0.1381,
+small_intestine_fine,enteroendocrine cell of small intestine,4,244,0.01055,0.003696
+small_intestine_fine,enteroglial cell,2,131,0.001917,0.00246
+small_intestine_fine,fibroblast,5,493,0.01501,0.003795
+small_intestine_fine,gamma-delta T cell,1,48,0.0008018,0.00701
+small_intestine_fine,intestinal crypt stem cell of small intestine,4,566,0.03454,0.2222
+small_intestine_fine,intestinal tuft cell,5,448,0.002748,0.002396
+small_intestine_fine,macrophage,2,329,0.01573,0.00798
+small_intestine_fine,mast cell,3,226,0.002387,0.001088
+small_intestine_fine,monocyte,1,46,0.0005746,0.008937
+small_intestine_fine,myofibroblast cell,1,37,0.0007472,0.0006747
+small_intestine_fine,"naive thymus-derived CD4-positive, alpha-beta T cell",1,100,0.0001934,0.03722
+small_intestine_fine,natural killer cell,3,153,0.001633,0.00199
+small_intestine_fine,neutrophil,1,35,0.0003884,0.00133
+small_intestine_fine,paneth cell of epithelium of small intestine,5,1853,0.1519,0.1731
+small_intestine_fine,plasma cell,3,814,0.07086,0.02093
+small_intestine_fine,small intestine goblet cell,5,2044,0.03761,0.0125
 spleen,B cell,6,16557,0.2809,0.04746
 spleen,NK cell,6,4114,0.0401,0.02634
 spleen,T cell,6,18090,0.2403,0.04506
@@ -416,6 +527,39 @@ thymus_fine,thymic fibroblast type 2,5,4205,0.2315,0.05283
 thymus_fine,thymocyte,3,439,0.01768,0.02629
 thymus_fine,vascular associated smooth muscle cell,2,241,0.04655,
 thymus_fine,vein endothelial cell,5,2048,0.1044,0.03934
+tongue,B cell,2,1218,0.006793,0.01202
+tongue,T cell,4,3056,0.0302,0.01787
+tongue,basal cell,5,16263,0.6345,0.1737
+tongue,endothelial cell,4,1318,0.01754,0.01356
+tongue,macrophage,4,570,0.003679,0.00185
+tongue,monocyte,2,139,0.0003419,
+tongue,mural cell,4,618,0.007801,0.006197
+tongue,myoepithelial cell,1,264,2e-05,
+tongue,neutrophil,1,135,2.353e-05,
+tongue,plasma cell,2,102,0.003166,0.009281
+tongue,salivary gland cell,3,817,0.03626,0.0484
+tongue,stratified squamous epithelial cell,4,12320,0.2225,0.1583
+tongue,stromal cell,4,1530,0.02371,0.01529
+tongue,tongue muscle cell,2,193,0.01099,0.01636
+tongue_fine,B cell,2,1218,0.006793,0.01145
+tongue_fine,"CD4-positive, alpha-beta T cell",4,1587,0.0273,0.04988
+tongue_fine,"CD8-positive, alpha-beta T cell",4,1107,0.002089,0.03131
+tongue_fine,T cell,1,170,6.079e-05,0.002637
+tongue_fine,basal cell,5,16263,0.6345,0.1814
+tongue_fine,endothelial cell,4,1221,0.01726,0.01104
+tongue_fine,endothelial cell of lymphatic vessel,2,70,0.0002826,0.007507
+tongue_fine,fibroblast,4,1530,0.02371,0.01462
+tongue_fine,macrophage,4,570,0.003679,0.001597
+tongue_fine,mast cell,1,46,0.000232,0.001461
+tongue_fine,monocyte,2,139,0.0003419,
+tongue_fine,mural cell,4,618,0.007801,0.009974
+tongue_fine,myoepithelial cell,1,264,2e-05,
+tongue_fine,neutrophil,1,135,2.353e-05,
+tongue_fine,plasma cell,2,102,0.003166,0.01044
+tongue_fine,regulatory T cell,2,88,0.0002974,0.007006
+tongue_fine,salivary gland cell,3,817,0.03626,0.04832
+tongue_fine,stratified squamous epithelial cell,4,12320,0.2225,0.1565
+tongue_fine,tongue muscle cell,2,193,0.01099,0.01708
 trachea,B cell,3,608,0.008989,0.006201
 trachea,T cell,5,1878,0.06507,0.1337
 trachea,basal cell,5,10222,0.4943,0.13
@@ -472,3 +616,34 @@ uterus_fine,natural killer cell,2,92,0.06214,
 uterus_fine,neutrophil,1,93,0.0002833,
 uterus_fine,pericyte,2,1033,0.02044,
 uterus_fine,vascular associated smooth muscle cell,2,3595,0.05662,
+vasculature,B cell,1,117,0.0008037,0.03103
+vasculature,NK cell,3,234,0.007182,0.005198
+vasculature,T cell,4,2943,0.06621,0.02124
+vasculature,endothelial cell,4,6430,0.1676,0.03872
+vasculature,erythrocyte,1,65,0.01461,0.0154
+vasculature,macrophage,4,7509,0.1704,0.04669
+vasculature,mast cell/basophil,1,235,4.793e-05,0.02011
+vasculature,monocyte,1,407,0.0005571,0.01573
+vasculature,neutrophil,3,1428,0.02288,0.00999
+vasculature,plasma cell,1,35,0.004472,0.01662
+vasculature,stromal cell,4,23030,0.5333,0.1057
+vasculature_fine,B cell,1,117,0.0008037,0.0169
+vasculature_fine,"CD4-positive, alpha-beta T cell",4,725,0.02276,0.0181
+vasculature_fine,"CD8-positive, alpha-beta T cell",4,1528,0.03197,0.02594
+vasculature_fine,basophil,1,235,4.793e-05,0.01108
+vasculature_fine,capillary endothelial cell,2,2024,0.03064,0.07217
+vasculature_fine,endothelial cell,3,2655,0.08237,0.05989
+vasculature_fine,endothelial cell of artery,3,640,0.02257,0.0152
+vasculature_fine,endothelial cell of lymphatic vessel,2,196,0.002091,0.004237
+vasculature_fine,erythrocyte,1,65,0.01461,0.005854
+vasculature_fine,fibroblast,4,12679,0.3221,0.121
+vasculature_fine,macrophage,4,7509,0.1704,0.0181
+vasculature_fine,mast cell,2,129,0.007875,0.006249
+vasculature_fine,mature NK T cell,3,499,0.003065,0.03509
+vasculature_fine,monocyte,1,390,0.0003631,0.006785
+vasculature_fine,natural killer cell,3,234,0.007182,0.002713
+vasculature_fine,neutrophil,3,1428,0.02288,0.01027
+vasculature_fine,pericyte,4,1771,0.04177,0.04371
+vasculature_fine,plasma cell,1,35,0.004472,0.01086
+vasculature_fine,smooth muscle cell,4,8580,0.1694,0.09369
+vasculature_fine,vein endothelial cell,3,874,0.02993,0.03132

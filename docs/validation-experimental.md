@@ -36,11 +36,33 @@ References were built from per-donor, per-cell-type pseudobulks of Tabula Sapien
 by `tissue.COARSE_RULES`. Each donor in turn was left out of the reference, its cells were summed into one bulk
 library, and the fit was compared with that donor's share of reads per type.
 
-| Organ | Donors | Cell types | Mean absolute error, RNA share |
-| --- | ---: | ---: | ---: |
-| spleen | 6 | 9 | 0.019 |
-| lung | 4 | 15 | 0.021 |
-| liver | 4 | 13 | 0.046 |
+| Organ | Donors (most for any type) | Coarse types (with error) | Median RMSE | Fine types (with error) | Median RMSE |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| blood | 8 | 9 (8) | 0.035 | 18 (16) | 0.023 |
+| bone marrow | 7 | 12 (12) | 0.036 | 19 (18) | 0.030 |
+| eye | 4 | 21 (15) | 0.038 | 25 (18) | 0.032 |
+| heart | 6 | 11 (10) | 0.030 | 15 (14) | 0.026 |
+| large intestine | 5 | 15 (14) | 0.036 | 23 (20) | 0.018 |
+| liver | 4 | 13 (13) | 0.055 | 20 (16) | 0.048 |
+| lung | 4 | 15 (14) | 0.028 | 29 (28) | 0.017 |
+| mammary | 2 | 8 (0) | – | 12 (0) | – |
+| muscle | 6 | 15 (14) | 0.023 | 23 (21) | 0.020 |
+| pancreas | 2 | 10 (3) | 0.086 | 13 (3) | 0.092 |
+| prostate | 3 | 9 (9) | 0.057 | 12 (12) | 0.032 |
+| salivary gland | 4 | 14 (12) | 0.029 | 23 (17) | 0.013 |
+| skin | 4 | 11 (10) | 0.024 | 16 (15) | 0.020 |
+| small intestine | 5 | 18 (16) | 0.012 | 28 (26) | 0.007 |
+| spleen | 6 | 9 (9) | 0.025 | 20 (20) | 0.024 |
+| thymus | 5 | 15 (14) | 0.040 | 27 (23) | 0.032 |
+| tongue | 5 | 14 (11) | 0.015 | 19 (16) | 0.011 |
+| trachea | 5 | 13 (13) | 0.027 | 17 (17) | 0.022 |
+| uterus | 2 | 10 (0) | – | 16 (0) | – |
+| vasculature | 4 | 11 (11) | 0.020 | 20 (20) | 0.018 |
+
+RMSE is of the RNA share, per cell type, over held-out donors; the median is over types. A type gets an error
+only if at least three held-out donors had it; mammary and uterus have two donors, so theirs ship unvalidated.
+Every type's error is in `docs/tissue_errors.csv` and travels with the reference, so `albrecht tissue
+--intervals` reports it per type.
 
 Cell shares (`--cells`, dividing by UMIs per cell) were less accurate, 7 to 10 points, because mRNA per cell
 estimated from single-cell data varies between donors. Neutrophils, which carry little RNA, were missed in all
