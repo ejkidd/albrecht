@@ -88,9 +88,12 @@ def run_deconvolution(path: str, units: str = "auto", output_dir: str | None = N
         result.genes_filled.to_csv(d / "genes_filled.csv")
         out["written"] = sorted(str(f) for f in d.glob("*.csv"))
     if bounds is not None:
-        out["intervals"] = {"kind": bounds.kind, "level": bounds.level,
-                            "meaning": "Stability under resampling of reads and marker genes; excludes the "
-                                       "model's error against measured counts, which is usually larger."}
+        out["intervals"] = {"level": bounds.level,
+                            "prediction_intervals_for": sorted(bounds.calibrated),
+                            "meaning": "Neutrophils, Lymphocytes and Monocytes (leukocytes table) include the error "
+                                       "measured against differential counts in held-out cohorts, mostly a "
+                                       "cohort-level offset. Every other population's SD is stability under "
+                                       "resampling of reads and marker genes only and leaves out model error."}
         if output_dir:
             d = Path(output_dir).expanduser()
             bounds.long().to_csv(d / "intervals.csv", index=False)

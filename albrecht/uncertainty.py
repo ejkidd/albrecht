@@ -8,11 +8,16 @@ Two sources are resampled separately and their variances added:
   value, the reference fits drop the gene), and the library is estimated again. Withholding *d* of *n* genes is a
   delete-d jackknife, so the spread is scaled by (n - d) / d before it is added.
 
-The interval is the estimate plus or minus z standard deviations, clipped to [0, 1]. Without calibration it is a
-*stability* interval: how much the estimate moves with sampling and with the marker panel. It does not include the
-model's error against measured composition, which is usually larger. Pass ``calibration`` (residual standard
-deviation per population from a held-out comparison with flow cytometry or a differential count) to add that error
-and get a prediction interval.
+The interval is the estimate plus or minus z standard deviations, clipped to [0, 1].
+
+For Neutrophils, Lymphocytes and Monocytes in the leukocytes table, the error measured against differential counts
+in four held-out cohorts (``data/calibration.json``) is added, which makes these *prediction* intervals: where
+the measured count is likely to fall. Most of that error is an offset shared by a whole cohort, so libraries from
+one study tend to sit on the same side of the truth.
+
+Every other population has a *stability* interval: how much the estimate moves with sampling and with the marker
+panel. It leaves out the model's error against measured composition, which is usually larger, because no held-out
+error is available for them yet. The ``interval`` column of :meth:`Intervals.long` says which is which.
 
 The subset regressors keep their full marker set in every replicate: they are retrained for each distinct marker
 set, which would make resampling them slow.
@@ -27,7 +32,13 @@ from scipy.stats import norm
 
 from . import genes
 from .core import Result, deconvolve
-from .model import engine
+from .model import DATA, engine
+
+
+def default_calibration() -> dict[str, float]:
+    import json
+
+    return json.loads((DATA / "calibration.json").read_text())["residual_sd"]
 
 
 @dataclass
@@ -40,7 +51,10 @@ class Intervals:
     upper: dict[str, pd.DataFrame]
     level: float
     replicates: int
-    kind: str  # "stability" or "prediction"
+    calibrated: frozenset[str]  # populations with prediction intervals; the rest are stability intervals
+
+    def kind(self, population: str) -> str:
+        return "prediction" if population in self.calibrated else "stability"
 
     def long(self) -> pd.DataFrame:
         """One row per library, table and population."""
@@ -49,8 +63,9 @@ class Intervals:
             for lib in est.index:
                 for pop in est.columns:
                     rows.append((lib, name, pop, est.at[lib, pop], self.sd[name].at[lib, pop],
-                                 self.lower[name].at[lib, pop], self.upper[name].at[lib, pop]))
-        return pd.DataFrame(rows, columns=["library", "table", "population", "estimate", "sd", "lower", "upper"])
+                                 self.lower[name].at[lib, pop], self.upper[name].at[lib, pop], self.kind(pop)))
+        return pd.DataFrame(rows, columns=["library", "table", "population", "estimate", "sd", "lower", "upper",
+                                           "interval"])
 
 
 def _stack(results: list[Result]) -> dict[str, np.ndarray]:
@@ -66,7 +81,8 @@ def intervals(cpm: pd.DataFrame, depth: pd.Series | None = None, replicates: int
     replicates resamples per source
     withhold   share of marker genes withheld per marker replicate
     level      coverage of the interval, e.g. 0.9
-    calibration residual SD per population name (any table); added to the variance of that population
+    calibration residual SD per population name (any table), added to that population's variance; None uses the
+               held-out errors shipped with the model, {} gives stability intervals only
     """
     if not 0 < withhold < 1:
         raise ValueError("withhold must be between 0 and 1")
@@ -103,7 +119,8 @@ def intervals(cpm: pd.DataFrame, depth: pd.Series | None = None, replicates: int
 
     z = norm.ppf(0.5 + level / 2)
     sd, lower, upper = {}, {}, {}
-    calibration = calibration or {}
+    if calibration is None:
+        calibration = default_calibration()
     for name, est in point.tables().items():
         extra = np.array([calibration.get(c, 0.0) ** 2 for c in est.columns])
         s = pd.DataFrame(np.sqrt(var[name] + extra[None, :]), index=est.index, columns=est.columns)
@@ -111,5 +128,6 @@ def intervals(cpm: pd.DataFrame, depth: pd.Series | None = None, replicates: int
         # clipped to [0, 1], but never past the estimate itself (a subset estimate can sit just below zero)
         lower[name] = np.minimum((est - z * s).clip(lower=0.0, upper=1.0), est)
         upper[name] = np.maximum((est + z * s).clip(lower=0.0, upper=1.0), est)
-    kind = "prediction" if calibration else "stability"
-    return Intervals(estimate=point, sd=sd, lower=lower, upper=upper, level=level, replicates=replicates, kind=kind)
+    calibrated = frozenset(c for t in point.tables().values() for c in t.columns if calibration.get(c))
+    return Intervals(estimate=point, sd=sd, lower=lower, upper=upper, level=level, replicates=replicates,
+                     calibrated=calibrated)

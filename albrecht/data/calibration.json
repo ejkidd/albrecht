@@ -1,0 +1,80 @@
+{
+ "description": "Error of the leukocytes table against measured differential counts in held-out cohorts. residual_sd is the root mean square error pooled over cohorts (weighted by libraries), so it includes the offset between cohorts, which is most of the error; a new cohort's offset is not known in advance.",
+ "units": "fraction of leukocytes",
+ "residual_sd": {
+  "Neutrophils": 0.0999,
+  "Lymphocytes": 0.0844,
+  "Monocytes": 0.0268
+ },
+ "cohorts": {
+  "Neutrophils": [
+   {
+    "cohort": "SRP174638",
+    "n": 430,
+    "rmse": 0.098,
+    "bias": -0.083,
+    "residual_sd": 0.052
+   },
+   {
+    "cohort": "GSE324265",
+    "n": 123,
+    "rmse": 0.105,
+    "bias": -0.028,
+    "residual_sd": 0.102
+   },
+   {
+    "cohort": "GSE253782",
+    "n": 73,
+    "rmse": 0.073,
+    "bias": 0.052,
+    "residual_sd": 0.052
+   },
+   {
+    "cohort": "ERP116722",
+    "n": 41,
+    "rmse": 0.138,
+    "bias": 0.082,
+    "residual_sd": 0.112
+   }
+  ],
+  "Lymphocytes": [
+   {
+    "cohort": "SRP174638",
+    "n": 430,
+    "rmse": 0.082,
+    "bias": 0.065,
+    "residual_sd": 0.05
+   },
+   {
+    "cohort": "GSE253782",
+    "n": 73,
+    "rmse": 0.051,
+    "bias": -0.036,
+    "residual_sd": 0.036
+   },
+   {
+    "cohort": "ERP116722",
+    "n": 41,
+    "rmse": 0.139,
+    "bias": -0.095,
+    "residual_sd": 0.103
+   }
+  ],
+  "Monocytes": [
+   {
+    "cohort": "GSE253782",
+    "n": 73,
+    "rmse": 0.015,
+    "bias": -0.009,
+    "residual_sd": 0.012
+   },
+   {
+    "cohort": "ERP116722",
+    "n": 41,
+    "rmse": 0.04,
+    "bias": -0.023,
+    "residual_sd": 0.033
+   }
+  ]
+ }
+}

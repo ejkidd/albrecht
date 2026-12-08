@@ -33,7 +33,7 @@ def _run(args) -> int:
     if args.intervals:
         from .uncertainty import intervals
 
-        print(f"resampling {args.intervals} times per source for {args.level:.0%} stability intervals",
+        print(f"resampling {args.intervals} times per source for {args.level:.0%} intervals",
               file=sys.stderr)
         bounds = intervals(loaded.cpm, loaded.depth, replicates=args.intervals, level=args.level)
         result = bounds.estimate

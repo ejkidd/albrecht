@@ -9,20 +9,21 @@ from conftest import EXAMPLE
 def test_intervals_bracket_the_estimate(cpm, counts):
     sub = cpm.iloc[:, :2]
     b = intervals(sub, counts.iloc[:, :2].sum(), replicates=8, seed=1)
-    assert b.kind == "stability"
+    assert b.kind("Neutrophils") == "prediction" and b.kind("CD4_T") == "stability"
     for name, est in b.estimate.tables().items():
         assert (b.lower[name] <= est + 1e-12).all().all()
         assert (b.upper[name] >= est - 1e-12).all().all()
         assert (b.sd[name] >= 0).all().all()
     long = b.long()
-    assert set(long.columns) == {"library", "table", "population", "estimate", "sd", "lower", "upper"}
+    assert set(long.columns) == {"library", "table", "population", "estimate", "sd", "lower", "upper", "interval"}
+    assert b.sd["leukocytes"]["Neutrophils"].min() >= 0.09
 
 
 def test_calibration_widens_and_relabels(cpm):
     sub = cpm.iloc[:, :1]
-    plain = intervals(sub, replicates=5)
+    plain = intervals(sub, replicates=5, calibration={})
     wide = intervals(sub, replicates=5, calibration={"Neutrophils": 0.05})
-    assert wide.kind == "prediction"
+    assert wide.kind("Neutrophils") == "prediction" and plain.kind("Neutrophils") == "stability"
     assert wide.sd["leukocytes"]["Neutrophils"].iloc[0] > plain.sd["leukocytes"]["Neutrophils"].iloc[0]
     np.testing.assert_allclose(wide.sd["leukocytes"]["Monocytes"], plain.sd["leukocytes"]["Monocytes"])
 
