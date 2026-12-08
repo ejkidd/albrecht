@@ -57,6 +57,7 @@ class Reference:
     content: pd.Series  # mean UMIs per cell, relative to the median type
     cells: pd.Series  # cells per type behind the profile
     donors: pd.Series  # donors per type
+    rmse: pd.Series | None = None  # held-out-donor RMSE of the RNA share per type (NaN: not measurable)
 
 
 def read_pseudobulk(counts_path, cells_path) -> tuple[pd.DataFrame, pd.Series]:
@@ -155,22 +156,33 @@ def held_out_check(counts: pd.DataFrame, cells: pd.Series, types: dict[str, str]
     return pd.DataFrame(rows, columns=["donor", "cell_type", "truth", "estimate"])
 
 
+META = ["__content__", "__cells__", "__donors__", "__rmse__"]
+
+
 def save(reference: Reference, path) -> None:
-    """One CSV: genes x types, with rows __content__, __cells__ and __donors__ first."""
-    meta = pd.DataFrame([reference.content, reference.cells, reference.donors],
-                        index=["__content__", "__cells__", "__donors__"])
+    """One CSV: genes x types, with rows __content__, __cells__, __donors__ and __rmse__ first."""
+    rmse = reference.rmse if reference.rmse is not None else pd.Series(np.nan, index=reference.profiles.columns)
+    meta = pd.DataFrame([reference.content, reference.cells, reference.donors, rmse], index=META)
     pd.concat([meta[reference.profiles.columns], reference.profiles]).to_csv(path, float_format="%.5g")
 
 
 def load(path) -> Reference:
     t = pd.read_csv(path, index_col=0, compression="gzip" if str(getattr(path, "name", path)).endswith(".gz")
                     else "infer")
-    return Reference(profiles=t.drop(index=["__content__", "__cells__", "__donors__"]),
+    return Reference(profiles=t.drop(index=[m for m in META if m in t.index]),
                      content=t.loc["__content__"], cells=t.loc["__cells__"].astype(int),
-                     donors=t.loc["__donors__"].astype(int))
+                     donors=t.loc["__donors__"].astype(int),
+                     rmse=t.loc["__rmse__"] if "__rmse__" in t.index else None)
 
 
-ORGANS: tuple[str, ...] = ("liver", "lung", "spleen")
+def _shipped() -> tuple[str, ...]:
+    from .model import DATA
+
+    folder = DATA / "tissue"
+    return tuple(sorted(p.name[:-7] for p in folder.iterdir() if p.name.endswith(".csv.gz")))
+
+
+ORGANS: tuple[str, ...] = _shipped()
 
 
 def organ(name: str) -> Reference:
@@ -181,3 +193,39 @@ def organ(name: str) -> Reference:
         raise ValueError(f"no shipped reference for {name!r}; shipped: {', '.join(ORGANS) or 'none yet'}")
     with (DATA / "tissue" / f"{name}.csv.gz").open("rb") as fh:
         return load(fh)
+
+
+MIN_DONORS_FOR_ERROR = 3
+
+
+def calibrate(reference: Reference, check: pd.DataFrame) -> Reference:
+    """Attach held-out RMSE per type from :func:`held_out_check` (types seen in fewer than
+    ``MIN_DONORS_FOR_ERROR`` held-out donors get NaN)."""
+    c = check.dropna(subset=["estimate"])
+    err = (c["estimate"] - c["truth"]) ** 2
+    rmse = np.sqrt(err.groupby(c["cell_type"]).mean())
+    seen = c[c["truth"] > 0].groupby("cell_type")["donor"].nunique()
+    rmse[seen.reindex(rmse.index).fillna(0) < MIN_DONORS_FOR_ERROR] = np.nan
+    reference.rmse = rmse.reindex(reference.profiles.columns)
+    return reference
+
+
+def intervals(fit: pd.DataFrame, reference: Reference, level: float = 0.9) -> pd.DataFrame:
+    """Long table: library, cell type, estimate, lower, upper, interval ("held-out" or "unvalidated").
+
+    Bounds are the estimate plus or minus z times the type's held-out-donor RMSE. That error was measured on
+    pseudobulk mixtures from the reference's own technology; on real bulk RNA-seq it will be larger.
+    """
+    from scipy.stats import norm
+
+    z = norm.ppf(0.5 + level / 2)
+    rmse = reference.rmse if reference.rmse is not None else pd.Series(np.nan, index=fit.columns)
+    rows = []
+    for lib, row in fit.iterrows():
+        for t, est in row.items():
+            r = rmse.get(t, np.nan)
+            if np.isfinite(r):
+                rows.append((lib, t, est, max(0.0, est - z * r), min(1.0, est + z * r), "held-out"))
+            else:
+                rows.append((lib, t, est, np.nan, np.nan, "unvalidated"))
+    return pd.DataFrame(rows, columns=["library", "cell_type", "estimate", "lower", "upper", "interval"])

@@ -62,3 +62,15 @@ def test_save_and_load(pseudobulk, tmp_path):
 def test_shipped_organs_load(name):
     ref = tissue.organ(name)
     assert ref.profiles.shape[0] > 1000 and (ref.content > 0).all()
+
+
+def test_calibrated_intervals(pseudobulk, tmp_path):
+    counts, cells = pseudobulk
+    ref = tissue.calibrate(tissue.build(counts, cells), tissue.held_out_check(counts, cells, per_type=30))
+    assert ref.rmse.notna().all()
+    tissue.save(ref, tmp_path / "r.csv")
+    back = tissue.load(tmp_path / "r.csv")
+    bulk = counts[[c for c in counts.columns if c.startswith("d2|")]].sum(axis=1).to_frame("d2")
+    iv = tissue.intervals(tissue.deconvolve_bulk(bulk, back, per_type=30), back)
+    assert (iv["interval"] == "held-out").all()
+    assert ((iv["lower"] <= iv["estimate"]) & (iv["estimate"] <= iv["upper"])).all()

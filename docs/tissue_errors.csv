@@ -1,0 +1,38 @@
+tissue,cell_type,donors,cells,mean_rna_share,rmse
+liver,B cell,2,132,0.01015,0.03771
+liver,NK cell,4,745,0.06129,0.05144
+liver,T cell,4,2449,0.1102,0.1129
+liver,dendritic cell,1,51,0.001394,0.002816
+liver,endothelial cell,4,1774,0.09138,0.02317
+liver,erythrocyte,3,978,0.02456,0.07568
+liver,hepatocyte,3,7391,0.1278,0.08351
+liver,intrahepatic cholangiocyte,4,665,0.08485,0.0161
+liver,macrophage,4,3232,0.1665,0.06449
+liver,monocyte,4,2717,0.07264,0.05501
+liver,neutrophil,4,739,0.1058,0.1256
+liver,plasma cell,3,750,0.1077,0.06395
+liver,stromal cell,3,365,0.03412,0.0294
+lung,B cell,4,2410,0.02329,0.03247
+lung,NK cell,3,990,0.004241,0.01273
+lung,T cell,4,5228,0.05684,0.02445
+lung,basal cell,4,4015,0.1025,0.05779
+lung,dendritic cell,1,51,7.284e-07,
+lung,endothelial cell,4,10648,0.119,0.03115
+lung,lung multiciliated epithelial cell,4,1209,0.05153,0.01712
+lung,macrophage,4,16486,0.108,0.02338
+lung,mast cell/basophil,4,1322,0.008795,0.00225
+lung,monocyte,4,5387,0.03954,0.03092
+lung,neutrophil,3,363,0.0007205,0.003371
+lung,plasma cell,2,129,0.003382,0.005908
+lung,pulmonary alveolar type 1 cell,4,3116,0.02406,0.03533
+lung,pulmonary alveolar type 2 cell,4,11594,0.2995,0.05657
+lung,stromal cell,4,2802,0.1418,0.0442
+spleen,B cell,6,16557,0.2809,0.04746
+spleen,NK cell,6,4114,0.0401,0.02634
+spleen,T cell,6,18090,0.2403,0.04506
+spleen,endothelial cell,5,1323,0.01985,0.00728
+spleen,erythrocyte,3,367,0.005018,0.007298
+spleen,macrophage,6,2806,0.03463,0.02542
+spleen,monocyte,6,8098,0.1141,0.02318
+spleen,neutrophil,6,14901,0.04998,0.01568
+spleen,plasma cell,6,3976,0.2106,0.03012
