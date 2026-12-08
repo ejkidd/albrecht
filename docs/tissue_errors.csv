@@ -12,6 +12,26 @@ liver,monocyte,4,2717,0.07264,0.05501
 liver,neutrophil,4,739,0.1058,0.1256
 liver,plasma cell,3,750,0.1077,0.06395
 liver,stromal cell,3,365,0.03412,0.0294
+liver_fine,B cell,2,132,0.009777,0.03639
+liver_fine,"CD4-positive, alpha-beta T cell",2,248,0.008862,0.0296
+liver_fine,"CD8-positive, alpha-beta T cell",4,1290,0.04504,0.04901
+liver_fine,classical monocyte,3,315,0.009962,0.03215
+liver_fine,endothelial cell,4,1774,0.08865,0.01901
+liver_fine,erythrocyte,3,978,0.02432,0.07199
+liver_fine,fibroblast,1,133,0.01293,
+liver_fine,hepatic stellate cell,1,201,0.01484,0.06026
+liver_fine,hepatocyte,3,7391,0.1202,0.08258
+liver_fine,intermediate monocyte,3,531,0.01042,0.07239
+liver_fine,intrahepatic cholangiocyte,4,665,0.08246,0.01361
+liver_fine,macrophage,4,3232,0.1642,0.04126
+liver_fine,mature NK T cell,4,808,0.04791,0.1155
+liver_fine,monocyte,4,1721,0.04272,0.037
+liver_fine,myeloid cell,1,75,0.007281,
+liver_fine,myeloid dendritic cell,1,50,0.001234,
+liver_fine,natural killer cell,4,745,0.05481,0.04618
+liver_fine,neutrophil,4,739,0.098,0.1162
+liver_fine,non-classical monocyte,2,113,0.006635,
+liver_fine,plasma cell,3,750,0.1057,0.06162
 lung,B cell,4,2410,0.02329,0.03247
 lung,NK cell,3,990,0.004241,0.01273
 lung,T cell,4,5228,0.05684,0.02445
@@ -27,6 +47,35 @@ lung,plasma cell,2,129,0.003382,0.005908
 lung,pulmonary alveolar type 1 cell,4,3116,0.02406,0.03533
 lung,pulmonary alveolar type 2 cell,4,11594,0.2995,0.05657
 lung,stromal cell,4,2802,0.1418,0.0442
+lung_fine,B cell,3,653,0.003634,0.008721
+lung_fine,"CD4-positive, alpha-beta T cell",4,2124,0.01534,0.00738
+lung_fine,"CD8-positive, alpha-beta T cell",4,1898,0.009994,0.009666
+lung_fine,adventitial cell,4,581,0.08283,0.0359
+lung_fine,alveolar adventitial fibroblast,4,1113,0.03573,0.02826
+lung_fine,basal cell,4,4015,0.1025,0.05407
+lung_fine,basophil,4,1322,0.008795,0.005727
+lung_fine,bronchial smooth muscle cell,4,220,0.006169,0.005489
+lung_fine,capillary endothelial cell,4,7243,0.06694,0.05111
+lung_fine,classical monocyte,4,1569,0.0169,0.0198
+lung_fine,club cell,4,1747,0.01965,0.02732
+lung_fine,endothelial cell of artery,4,1754,0.02634,0.0134
+lung_fine,endothelial cell of lymphatic vessel,4,315,0.004087,0.02235
+lung_fine,intermediate monocyte,4,2785,0.009962,0.05329
+lung_fine,lung multiciliated epithelial cell,4,1209,0.05153,0.01513
+lung_fine,macrophage,4,16486,0.108,0.04329
+lung_fine,mature NK T cell,3,160,0.0003123,0.01385
+lung_fine,monocyte,3,487,0.0007995,0.06875
+lung_fine,myeloid dendritic cell,1,32,7.284e-07,
+lung_fine,natural killer cell,3,990,0.004241,0.008588
+lung_fine,neutrophil,3,363,0.0007205,0.001362
+lung_fine,non-classical monocyte,3,514,0.01188,0.0139
+lung_fine,pericyte,4,739,0.01514,0.009358
+lung_fine,plasma cell,2,129,0.003382,0.005318
+lung_fine,pulmonary alveolar type 1 cell,4,3116,0.02406,0.0406
+lung_fine,pulmonary alveolar type 2 cell,4,11594,0.2995,0.0781
+lung_fine,respiratory tract goblet cell,4,1040,0.03118,0.02085
+lung_fine,vascular associated smooth muscle cell,2,103,0.0009362,0.02374
+lung_fine,vein endothelial cell,4,1336,0.02162,0.009604
 spleen,B cell,6,16557,0.2809,0.04746
 spleen,NK cell,6,4114,0.0401,0.02634
 spleen,T cell,6,18090,0.2403,0.04506
@@ -36,3 +85,23 @@ spleen,macrophage,6,2806,0.03463,0.02542
 spleen,monocyte,6,8098,0.1141,0.02318
 spleen,neutrophil,6,14901,0.04998,0.01568
 spleen,plasma cell,6,3976,0.2106,0.03012
+spleen_fine,B cell,6,16557,0.2797,0.05512
+spleen_fine,"CD4-positive, alpha-beta T cell",6,2742,0.04171,0.04815
+spleen_fine,"CD8-positive, alpha-beta T cell",6,10887,0.1305,0.06902
+spleen_fine,T cell,2,116,0.0005538,0.02561
+spleen_fine,classical monocyte,6,4462,0.05724,0.05113
+spleen_fine,endothelial cell,5,1323,0.0198,0.004863
+spleen_fine,erythrocyte,3,367,0.005004,0.007546
+spleen_fine,hematopoietic precursor cell,1,33,0.001647,0.00948
+spleen_fine,innate lymphoid cell,3,117,0.002355,0.00294
+spleen_fine,intermediate monocyte,3,337,0.003006,0.06054
+spleen_fine,macrophage,6,2806,0.0345,0.01401
+spleen_fine,mature NK T cell,6,1029,0.02032,0.02318
+spleen_fine,monocyte,6,3114,0.05142,0.09052
+spleen_fine,"naive thymus-derived CD4-positive, alpha-beta T cell",5,2317,0.03093,0.01477
+spleen_fine,"naive thymus-derived CD8-positive, alpha-beta T cell",4,619,0.001361,0.07928
+spleen_fine,natural killer cell,6,3944,0.03765,0.03192
+spleen_fine,neutrophil,6,14901,0.04984,0.02017
+spleen_fine,non-classical monocyte,2,90,0.0019,0.005588
+spleen_fine,plasma cell,6,3976,0.2098,0.02129
+spleen_fine,regulatory T cell,4,307,0.01379,0.02442
