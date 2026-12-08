@@ -5,7 +5,7 @@ import pytest
 import albrecht
 
 ROOT = Path(__file__).resolve().parents[1]
-EXAMPLE = ROOT / "examples" / "whole_blood_counts.csv.gz"
+EXAMPLE = ROOT / "examples" / "GSE253782_counts.csv.gz"
 
 
 @pytest.fixture(scope="session")

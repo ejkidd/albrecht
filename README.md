@@ -39,7 +39,7 @@ number means the estimate rests on fewer genes than the model was trained with.
 ## Command line
 
 ```bash
-albrecht run examples/whole_blood_counts.csv.gz -o results/
+albrecht run examples/GSE253782_counts.csv.gz -o results/
 ```
 
 writes four files to `results/`:
@@ -103,7 +103,7 @@ command.
 for, and prints its answer. Tool calls are shown on standard error as they happen.
 
 ```bash
-albrecht ask "What are the neutrophil fractions in examples/whole_blood_counts.csv.gz?"
+albrecht ask "What are the neutrophil fractions in examples/GSE253782_counts.csv.gz?"
 albrecht ask --provider openai --model <model> "..."
 albrecht ask --provider gemini --model <model> "..."
 albrecht ask --provider ollama --model <model> "..."
@@ -155,9 +155,26 @@ pip install -e ".[dev]"
 pytest
 ```
 
-`examples/whole_blood_counts.csv.gz` holds six synthetic libraries made by mixing published sorted-cell profiles
-(Monaco et al., GSE107011) in the proportions given in `examples/whole_blood_mixing_fractions.csv` and drawing
-Poisson counts at 20 million reads.
+## Example data
+
+`examples/GSE253782_counts.csv.gz` holds whole-blood RNA-seq read counts for 77 libraries from GEO GSE253782
+(Martin et al., Clinical & Translational Immunology 2024; cardiac surgery patients sampled before and after
+cardiopulmonary bypass), taken from the ARCHS4 uniform pipeline with duplicate gene symbols summed.
+`examples/GSE253782_flow_fractions.csv` gives neutrophils, lymphocytes and monocytes as fractions of leukocytes,
+from the whole-blood flow cytometry counts in the GEO sample records (73 libraries have them). This cohort was not
+used to train ALBRECHT.
+
+```bash
+python examples/score_GSE253782.py
+```
+
+prints, for each population, the Pearson correlation with flow cytometry and the mean and mean absolute error:
+
+| Population | n | Pearson r | Mean absolute error | Mean error |
+| --- | --- | --- | --- | --- |
+| Neutrophils | 73 | 0.884 | 0.055 | 0.051 |
+| Lymphocytes | 73 | 0.908 | 0.040 | -0.036 |
+| Monocytes | 73 | 0.859 | 0.011 | -0.009 |
 
 ## License
 

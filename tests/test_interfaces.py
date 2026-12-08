@@ -19,12 +19,22 @@ def test_cli_reports_bad_input(tmp_path, capsys):
     assert "albrecht:" in capsys.readouterr().err
 
 
-def test_tool_returns_per_library_values():
-    text, is_error = tools.call("deconvolve", {"path": str(EXAMPLE)})
+def test_tool_returns_per_library_values(tmp_path, counts):
+    path = tmp_path / "six.csv"
+    counts.iloc[:, :6].to_csv(path)
+    text, is_error = tools.call("deconvolve", {"path": str(path)})
     out = json.loads(text)
     assert not is_error
     assert out["libraries"] == 6
     assert set(out["per_library"]) == {"leukocytes", "lineages", "subsets"}
+
+
+def test_tool_summarises_large_inputs():
+    text, is_error = tools.call("deconvolve", {"path": str(EXAMPLE)})
+    out = json.loads(text)
+    assert not is_error
+    assert out["libraries"] == 77
+    assert "per_library" not in out and set(out["summary"]) == {"leukocytes", "lineages", "subsets"}
 
 
 def test_tool_errors_go_back_to_the_model(tmp_path):
@@ -63,7 +73,7 @@ class FakeChat:
                                        "function": {"name": call.function.name, "arguments": call.function.arguments}}
             message = SimpleNamespace(content=None, tool_calls=[call])
         else:
-            message = SimpleNamespace(content="Six libraries.", tool_calls=None)
+            message = SimpleNamespace(content="77 libraries.", tool_calls=None)
         return SimpleNamespace(choices=[SimpleNamespace(message=message)])
 
 
@@ -74,10 +84,10 @@ def test_agent_loop_runs_requested_tools(monkeypatch):
     seen = []
     answer = agent.run("How many libraries?", provider="ollama", model="any",
                        on_tool=lambda name, args, err: seen.append((name, err)))
-    assert answer == "Six libraries."
+    assert answer == "77 libraries."
     assert seen == [("inspect_expression", False)]
     tool_message = chat.requests[1]["messages"][-1]
-    assert tool_message["role"] == "tool" and json.loads(tool_message["content"])["libraries"] == 6
+    assert tool_message["role"] == "tool" and json.loads(tool_message["content"])["libraries"] == 77
 
 
 def test_agent_needs_a_model_for_other_providers():

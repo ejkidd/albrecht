@@ -31,11 +31,11 @@ def test_fractions_are_in_range(result):
 
 
 def test_each_library_is_estimated_on_its_own(cpm, result):
-    alone = albrecht.deconvolve(cpm[["sample3"]])
-    reordered = albrecht.deconvolve(cpm[["sample6", "sample3", "sample1"]])
+    alone = albrecht.deconvolve(cpm[["GSM8027809"]])
+    reordered = albrecht.deconvolve(cpm[["GSM8027812", "GSM8027809", "GSM8027807"]])
     for name, table in result.tables().items():
-        np.testing.assert_allclose(alone.tables()[name].loc["sample3"], table.loc["sample3"], atol=1e-12)
-        np.testing.assert_allclose(reordered.tables()[name].loc["sample3"], table.loc["sample3"], atol=1e-12)
+        np.testing.assert_allclose(alone.tables()[name].loc["GSM8027809"], table.loc["GSM8027809"], atol=1e-12)
+        np.testing.assert_allclose(reordered.tables()[name].loc["GSM8027809"], table.loc["GSM8027809"], atol=1e-12)
 
 
 def test_missing_genes_are_counted(cpm, result):
