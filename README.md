@@ -155,9 +155,12 @@ pip install -e ".[dev]"
 pytest
 ```
 
-`examples/whole_blood_counts.csv.gz` holds six synthetic libraries made by mixing published sorted-cell profiles
-(Monaco et al., GSE107011) in the proportions given in `examples/whole_blood_mixing_fractions.csv` and drawing
-Poisson counts at 20 million reads.
+`examples/whole_blood_counts.csv.gz` holds six synthetic libraries made from published sorted-cell profiles
+(Monaco et al., GSE107011). The cell proportions are in `examples/whole_blood_mixing_fractions.csv`. Each
+proportion is weighted by an approximate relative mRNA content per cell (neutrophils and basophils 0.12, B, CD4 T
+and regulatory T cells 0.40, CD8 T 0.45, NK 0.55, monocytes and dendritic cells 1.30) to give that cell type's
+share of the RNA, and Poisson counts are drawn at 20 million reads. These weights are rough literature values, so
+the estimates will not match the mixing proportions exactly.
 
 ## License
 
