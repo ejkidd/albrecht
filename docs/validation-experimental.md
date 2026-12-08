@@ -42,6 +42,7 @@ library, and the fit was compared with that donor's share of reads per type.
 | blood | 8 | 9 (8) | 0.035 | 18 (16) | 0.023 |
 | bone marrow | 7 | 12 (12) | 0.036 | 19 (18) | 0.030 |
 | eye | 4 | 21 (15) | 0.038 | 25 (18) | 0.032 |
+| fat | 6 | 13 (11) | 0.026 | 21 (18) | 0.023 |
 | heart | 6 | 11 (10) | 0.030 | 15 (14) | 0.026 |
 | large intestine | 5 | 15 (14) | 0.036 | 23 (20) | 0.018 |
 | liver | 4 | 13 (13) | 0.055 | 20 (16) | 0.048 |

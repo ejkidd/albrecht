@@ -134,6 +134,40 @@ eye_fine,plasma cell,2,1343,0.02161,0.04784
 eye_fine,retinal blood vessel endothelial cell,4,2091,0.08875,0.04316
 eye_fine,retinal pigment epithelial cell,1,52,0.0001767,
 eye_fine,smooth muscle cell,2,452,0.003259,0.006641
+fat,B cell,4,14759,0.08283,0.0237
+fat,NK cell,3,843,0.02876,0.02601
+fat,T cell,6,18594,0.1656,0.04777
+fat,endothelial cell,4,6934,0.07576,0.02815
+fat,erythrocyte,2,264,0.00213,0.005911
+fat,leukocyte,2,168,0.01657,
+fat,macrophage,5,15251,0.219,0.05015
+fat,mesenchymal stem cell of adipose tissue,5,3775,0.05151,0.04327
+fat,monocyte,3,861,0.00469,0.02582
+fat,muscle cell,1,260,0.0004043,
+fat,neutrophil,4,3350,0.01319,0.009057
+fat,plasma cell,2,283,0.006811,0.01991
+fat,stromal cell,6,28793,0.3192,0.0575
+fat_fine,B cell,4,14759,0.08278,0.03025
+fat_fine,"CD4-positive, alpha-beta T cell",5,11465,0.08954,0.1198
+fat_fine,"CD8-positive, alpha-beta T cell",5,5175,0.06088,0.04843
+fat_fine,T cell,2,301,0.004531,0.1591
+fat_fine,endothelial cell,4,6934,0.07574,0.01876
+fat_fine,erythrocyte,2,264,0.002126,0.004626
+fat_fine,fibroblast,6,25969,0.2921,0.05136
+fat_fine,hematopoietic precursor cell,1,72,0.0004512,
+fat_fine,leukocyte,2,168,0.01657,
+fat_fine,macrophage,5,15251,0.2187,0.04313
+fat_fine,mast cell,2,103,0.00152,0.007535
+fat_fine,mature NK T cell,3,364,0.005845,0.04574
+fat_fine,mesenchymal stem cell of adipose tissue,5,3775,0.05144,0.04424
+fat_fine,monocyte,3,817,0.00443,0.02584
+fat_fine,muscle cell,1,260,0.0004034,
+fat_fine,myofibroblast cell,2,1036,0.003183,0.01029
+fat_fine,natural killer cell,3,843,0.02876,0.008683
+fat_fine,neutrophil,4,3350,0.01317,0.009376
+fat_fine,pericyte,3,850,0.01127,0.007658
+fat_fine,plasma cell,2,283,0.006807,0.01778
+fat_fine,smooth muscle cell,4,1931,0.01553,0.01938
 heart,NK cell,1,47,0.00079,0.009681
 heart,T cell,3,375,0.01149,0.008137
 heart,endothelial cell,6,10092,0.492,0.1319
